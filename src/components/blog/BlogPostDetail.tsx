@@ -23,6 +23,8 @@ import {
   ArrowRight,
   BookOpen,
   MessageSquare,
+  MapPin,
+  ExternalLink,
 } from "lucide-react";
 
 interface BlogPostDetailProps {
@@ -46,6 +48,21 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
       return;
     }
 
+    const updateRelated = (currentId: string, currentSlug: string) => {
+      fetchBlogsFromSupabase().then((allRemote) => {
+        if (!isMounted) return;
+        const other = allRemote.filter(
+          (b) =>
+            b.id !== currentId &&
+            b.slug !== currentSlug &&
+            b.status === "published" &&
+            !isBlogDeleted(b.id) &&
+            !isBlogDeleted(b.slug)
+        );
+        setRelatedPosts(other.slice(0, 4));
+      });
+    };
+
     const handleLoad = (article: BlogPost) => {
       if (!isMounted) return;
       if (isBlogDeleted(article.id) || isBlogDeleted(article.slug)) {
@@ -56,10 +73,20 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
       setPost(article);
       setIsLoading(false);
       incrementBlogViews(article.id);
-      const all = getStoredBlogs().filter(
-        (b) => b.id !== article.id && b.status === "published" && !isBlogDeleted(b.id) && !isBlogDeleted(b.slug)
+
+      // Local cache related posts
+      const localOther = getStoredBlogs().filter(
+        (b) =>
+          b.id !== article.id &&
+          b.slug !== article.slug &&
+          b.status === "published" &&
+          !isBlogDeleted(b.id) &&
+          !isBlogDeleted(b.slug)
       );
-      setRelatedPosts(all.slice(0, 3));
+      setRelatedPosts(localOther.slice(0, 4));
+
+      // Fetch dynamic live related from Supabase
+      updateRelated(article.id, article.slug);
     };
 
     const found = getBlogBySlug(slug);
@@ -176,7 +203,7 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
           </p>
           <Link
             to="/blog"
-            className="mt-6 inline-flex items-center gap-2 rounded-md bg-deep text-gold px-5 py-2.5 text-xs font-semibold tracking-wider uppercase shadow"
+            className="mt-6 inline-flex items-center gap-2 rounded-md bg-deep text-gold px-5 py-2.5 text-xs font-semibold tracking-wider uppercase shadow hover:bg-gold hover:text-ink transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Return to Blog</span>
@@ -197,10 +224,10 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
 
       <Navbar />
 
-      <article className="pb-20">
-        {/* Post Header */}
+      <article className="pb-24">
+        {/* Post Editorial Hero Header */}
         <header className="relative border-b border-border bg-deep text-cream px-5 pt-32 pb-14 md:px-10 md:pt-40 md:pb-20">
-          <div className="mx-auto max-w-4xl">
+          <div className="mx-auto max-w-[1400px]">
             {/* Breadcrumbs */}
             <div className="flex items-center gap-2 text-xs text-cream/50 mb-6 flex-wrap">
               <Link to="/" className="hover:text-gold transition-colors">
@@ -220,22 +247,22 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
             </span>
 
             {/* Title */}
-            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold text-cream leading-[1.15]">
+            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold text-cream leading-[1.15] max-w-5xl">
               {post.title}
             </h1>
 
             {/* Excerpt */}
             {post.excerpt && (
-              <p className="mt-5 text-base sm:text-lg md:text-xl text-cream/80 leading-relaxed font-normal">
+              <p className="mt-5 text-base sm:text-lg md:text-xl text-cream/80 leading-relaxed font-normal max-w-4xl">
                 {post.excerpt}
               </p>
             )}
 
-            {/* Author & Stats Bar */}
-            <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+            {/* Meta Stats Bar */}
+            <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 max-w-5xl">
               <div className="flex items-center gap-3.5">
                 <img
-                  src={post.author.avatar}
+                  src={post.author.avatar || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"}
                   alt={post.author.name}
                   className="h-11 w-11 rounded-full object-cover border-2 border-gold/40"
                 />
@@ -265,51 +292,52 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
           </div>
         </header>
 
-        {/* Featured Cover Image */}
-        <div className="mx-auto max-w-4xl px-5 -mt-6 sm:-mt-10 relative z-10">
-          <div className="overflow-hidden rounded-2xl border border-border shadow-2xl bg-deep">
-            <img
-              src={post.coverImage}
-              alt={post.title}
-              className="w-full max-h-[500px] object-cover"
-            />
-          </div>
-        </div>
+        {/* 2-Column Layout Container: Left Content, Right Author & Related Blogs */}
+        <div className="mx-auto max-w-[1400px] px-5 pt-12 md:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            
+            {/* LEFT-SIDE CONTENT (8 cols) */}
+            <main className="lg:col-span-8 space-y-8 min-w-0">
+              {/* Featured Cover Image */}
+              {post.coverImage && (
+                <div className="overflow-hidden rounded-2xl border border-border shadow-lg bg-deep">
+                  <img
+                    src={post.coverImage}
+                    alt={post.title}
+                    className="w-full max-h-[520px] object-cover"
+                  />
+                </div>
+              )}
 
-        {/* Article Body & Sidebar */}
-        <div className="mx-auto max-w-4xl px-5 pt-12 md:px-6">
-          <div className="grid grid-cols-1 gap-12">
-            {/* Main Content Area */}
-            <div className="space-y-8">
               {/* Floating Share Toolbar */}
-              <div className="flex items-center justify-between border-y border-border py-3 text-xs text-muted-foreground">
-                <span className="font-medium text-foreground">Share this article:</span>
-                <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between border-y border-border py-3.5 text-xs text-muted-foreground flex-wrap gap-3">
+                <span className="font-semibold text-foreground">Share this article:</span>
+                <div className="flex items-center gap-2 flex-wrap">
                   <button
                     onClick={shareOnTwitter}
                     title="Share on X / Twitter"
-                    className="flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs text-foreground hover:border-gold hover:text-gold transition-colors"
+                    className="flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs text-foreground hover:border-gold hover:text-gold transition-colors cursor-pointer"
                   >
                     <span>Twitter / X</span>
                   </button>
                   <button
                     onClick={shareOnLinkedIn}
                     title="Share on LinkedIn"
-                    className="flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs text-foreground hover:border-gold hover:text-gold transition-colors"
+                    className="flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs text-foreground hover:border-gold hover:text-gold transition-colors cursor-pointer"
                   >
                     <span>LinkedIn</span>
                   </button>
                   <button
                     onClick={shareOnWhatsApp}
                     title="Share on WhatsApp"
-                    className="flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs text-foreground hover:border-gold hover:text-gold transition-colors"
+                    className="flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs text-foreground hover:border-gold hover:text-gold transition-colors cursor-pointer"
                   >
                     <span>WhatsApp</span>
                   </button>
                   <button
                     onClick={handleCopyLink}
                     title="Copy Article Link"
-                    className="flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs text-foreground hover:border-gold hover:text-gold transition-colors"
+                    className="flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs text-foreground hover:border-gold hover:text-gold transition-colors cursor-pointer"
                   >
                     {copied ? (
                       <>
@@ -328,7 +356,7 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
 
               {/* Editorial HTML Output from TipTap */}
               <div
-                className="blog-content prose max-w-none text-foreground font-sans"
+                className="blog-content prose max-w-none text-foreground font-sans leading-relaxed"
                 dangerouslySetInnerHTML={{ __html: post.content }}
               />
 
@@ -342,7 +370,7 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
                     {post.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-full border border-border bg-muted px-3 py-1 text-xs text-foreground/80"
+                        className="rounded-full border border-border bg-muted px-3.5 py-1 text-xs text-foreground/80 font-medium"
                       >
                         #{tag}
                       </span>
@@ -351,87 +379,175 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
                 </div>
               )}
 
-              {/* Author Bio Box */}
-              <div className="rounded-2xl border border-border bg-card p-6 md:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 shadow-sm">
-                <img
-                  src={post.author.avatar}
-                  alt={post.author.name}
-                  className="h-20 w-20 rounded-full object-cover border-2 border-gold/40 shrink-0"
-                />
-                <div className="space-y-2 text-center sm:text-left">
-                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                    <h3 className="font-display text-xl font-bold text-foreground">
-                      {post.author.name}
-                    </h3>
-                    <span className="rounded bg-gold/15 px-2 py-0.5 text-[10px] font-semibold text-gold uppercase">
-                      Author
-                    </span>
-                  </div>
-                  <p className="text-xs text-gold font-medium">{post.author.role}</p>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Website developer and digital growth specialist based in Coimbatore, Tamil Nadu. Building high-performance WordPress stores, custom business platforms, and automated lead funnels for brands globally.
-                  </p>
-                  <div className="pt-2">
-                    <a
-                      href="/#contact"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-gold transition-colors"
-                    >
-                      <span>Work directly with Shanmu</span>
-                      <ArrowRight className="h-3 w-3" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Recommended Articles */}
-        {relatedPosts.length > 0 && (
-          <section className="mx-auto max-w-[1400px] px-5 pt-20 md:px-10">
-            <div className="border-t border-border pt-12">
-              <div className="flex items-center justify-between mb-8">
-                <div>
-                  <span className="label-xs text-primary">Further Reading</span>
-                  <h2 className="font-display text-2xl md:text-3xl font-semibold text-foreground">
-                    Related Case Studies & Articles
-                  </h2>
-                </div>
+              {/* Back to Blog Navigation Footer */}
+              <div className="pt-6 border-t border-border flex items-center justify-between">
                 <Link
                   to="/blog"
-                  className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-gold"
+                  className="inline-flex items-center gap-2 rounded-xl bg-deep text-gold px-5 py-2.5 text-xs font-semibold hover:bg-gold hover:text-ink transition-all shadow-sm"
                 >
-                  <span>View All Articles</span>
+                  <ArrowLeft className="h-4 w-4" />
+                  <span>Back to All Articles</span>
+                </Link>
+                <button
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  className="text-xs font-medium text-muted-foreground hover:text-gold transition-colors cursor-pointer"
+                >
+                  Back to Top ↑
+                </button>
+              </div>
+            </main>
+
+            {/* RIGHT-SIDE SIDEBAR (4 cols): Author Box, then Related Blogs */}
+            <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+              
+              {/* 1. AUTHOR BOX (Top of Right Sidebar) */}
+              <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+                <div className="flex items-center gap-4">
+                  <div className="relative shrink-0">
+                    <img
+                      src={post.author.avatar || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"}
+                      alt={post.author.name}
+                      className="h-16 w-16 rounded-full object-cover border-2 border-gold/40 shadow-sm"
+                    />
+                    <span
+                      className="absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-card bg-emerald-500"
+                      title="Available for projects"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-display text-lg font-bold text-foreground">
+                        {post.author.name}
+                      </h3>
+                      <span className="rounded bg-gold/15 px-2 py-0.5 text-[10px] font-semibold text-gold uppercase tracking-wider">
+                        Author
+                      </span>
+                    </div>
+                    <p className="text-xs text-gold font-medium mt-0.5">{post.author.role}</p>
+                    <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-1">
+                      <MapPin className="h-3 w-3 text-gold/70" />
+                      <span>Coimbatore, Tamil Nadu</span>
+                    </p>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-xs text-muted-foreground leading-relaxed border-t border-border pt-4">
+                  Website developer and digital growth specialist. Building sub-second WooCommerce stores, bespoke WordPress architectures, and high-converting B2B landing pages for brands worldwide.
+                </p>
+
+                <div className="mt-5 flex flex-col gap-2.5">
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-deep text-gold px-4 py-2.5 text-xs font-semibold hover:bg-gold hover:text-ink transition-all shadow-sm"
+                  >
+                    <span>Work Directly with Shanmu</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <a
+                    href="https://wa.me/919944747087?text=Hi%20Shanmu,%20I%20read%20your%20article%20and%20would%20like%20to%20discuss%20a%20website%20project."
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-muted/60 px-4 py-2 text-xs font-semibold text-foreground hover:border-gold/50 hover:text-gold transition-colors"
+                  >
+                    <MessageSquare className="h-3.5 w-3.5 text-emerald-500" />
+                    <span>Chat on WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* 2. RELATED BLOGS (Directly below Author Box) */}
+              <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+                <div className="flex items-center justify-between pb-3.5 border-b border-border mb-4">
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-gold" />
+                    <h3 className="font-display text-base font-bold text-foreground">
+                      Related Articles
+                    </h3>
+                  </div>
+                  <Link
+                    to="/blog"
+                    className="text-[11px] font-semibold text-primary hover:text-gold transition-colors flex items-center gap-1"
+                  >
+                    <span>All Articles</span>
+                    <ChevronRight className="h-3 w-3" />
+                  </Link>
+                </div>
+
+                {relatedPosts.length > 0 ? (
+                  <div className="space-y-4">
+                    {relatedPosts.map((rPost) => (
+                      <Link
+                        key={rPost.id}
+                        to="/blog/$slug"
+                        params={{ slug: rPost.slug }}
+                        className="group flex gap-3.5 rounded-xl border border-transparent p-2 hover:border-border hover:bg-muted/40 transition-all"
+                      >
+                        {rPost.coverImage && (
+                          <img
+                            src={rPost.coverImage}
+                            alt={rPost.title}
+                            className="h-16 w-16 sm:h-20 sm:w-20 rounded-lg object-cover shrink-0 border border-border group-hover:scale-105 transition-transform duration-300"
+                          />
+                        )}
+                        <div className="flex flex-col justify-between min-w-0">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-gold truncate">
+                            {rPost.category}
+                          </span>
+                          <h4 className="font-display text-xs sm:text-sm font-semibold text-foreground group-hover:text-gold transition-colors line-clamp-2 leading-snug">
+                            {rPost.title}
+                          </h4>
+                          <div className="flex items-center gap-2 text-[10px] text-muted-foreground mt-1">
+                            <span className="flex items-center gap-1">
+                              <Clock className="h-2.5 w-2.5 text-gold/70" />
+                              {rPost.readTime}
+                            </span>
+                            <span>•</span>
+                            <span>{rPost.publishedAt}</span>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="py-4 text-center">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      More engineering case studies and performance optimization guides will appear here soon.
+                    </p>
+                    <Link
+                      to="/blog"
+                      className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline"
+                    >
+                      <span>Explore publications</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* 3. Quick Project Audit / Growth Callout Card */}
+              <div className="rounded-2xl border border-gold/30 bg-gradient-to-br from-deep via-deep to-black p-6 text-cream shadow-md">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-gold/20 border border-gold/40 px-2.5 py-0.5 text-[10px] font-semibold text-gold uppercase tracking-wider mb-3">
+                  <Sparkles className="h-3 w-3" />
+                  <span>Free Audit</span>
+                </div>
+                <h4 className="font-display text-base sm:text-lg font-bold text-cream leading-snug">
+                  Want a Sub-Second Website That Converts?
+                </h4>
+                <p className="mt-2 text-xs text-cream/70 leading-relaxed">
+                  Get a complimentary speed, SEO, and checkout conversion audit tailored for your business.
+                </p>
+                <Link
+                  to="/contact"
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold text-ink px-4 py-2.5 text-xs font-bold hover:bg-gold/90 transition-all shadow-sm"
+                >
+                  <span>Claim Free Audit</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {relatedPosts.map((rPost) => (
-                  <Link
-                    key={rPost.id}
-                    to="/blog/$slug"
-                    params={{ slug: rPost.slug }}
-                    className="interactive-card flex flex-col rounded-xl border border-border bg-card p-5 group hover:border-gold/40 hover:shadow-lg transition-all"
-                  >
-                    <img
-                      src={rPost.coverImage}
-                      alt={rPost.title}
-                      className="aspect-[16/10] w-full rounded-lg object-cover mb-4"
-                    />
-                    <span className="label-xs text-gold">{rPost.category}</span>
-                    <h3 className="font-display text-lg font-semibold text-foreground group-hover:text-gold transition-colors line-clamp-2 mt-1">
-                      {rPost.title}
-                    </h3>
-                    <p className="mt-2 text-xs text-muted-foreground line-clamp-2">
-                      {rPost.excerpt}
-                    </p>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
+            </aside>
+          </div>
+        </div>
       </article>
 
       <Footer />
