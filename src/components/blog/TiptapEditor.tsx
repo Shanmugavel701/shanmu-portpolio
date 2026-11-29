@@ -5,6 +5,7 @@ import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
 import Underline from "@tiptap/extension-underline";
 import TextAlign from "@tiptap/extension-text-align";
+import { Table, TableRow, TableCell, TableHeader } from "@tiptap/extension-table";
 import { useEffect, useState, useRef } from "react";
 import {
   Bold,
@@ -30,6 +31,9 @@ import {
   Link as LinkIcon,
   Unlink,
   Image as ImageIcon,
+  Table as TableIcon,
+  Plus,
+  Trash2,
   Undo2,
   Redo2,
   RemoveFormatting,
@@ -62,6 +66,12 @@ export function TiptapEditor({
   const [imageUrl, setImageUrl] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
+  // Table options state
+  const [tableInputOpen, setTableInputOpen] = useState(false);
+  const [tableRows, setTableRows] = useState(3);
+  const [tableCols, setTableCols] = useState(3);
+  const [withHeaderRow, setWithHeaderRow] = useState(true);
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const isLight = theme === "light";
 
@@ -76,6 +86,15 @@ export function TiptapEditor({
         types: ["heading", "paragraph"],
       }),
       Underline,
+      Table.configure({
+        resizable: true,
+        HTMLAttributes: {
+          class: "tiptap-table",
+        },
+      }),
+      TableRow,
+      TableHeader,
+      TableCell,
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
@@ -169,6 +188,15 @@ export function TiptapEditor({
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  const insertTable = (rows = tableRows, cols = tableCols, header = withHeaderRow) => {
+    editor
+      .chain()
+      .focus()
+      .insertTable({ rows: Math.max(1, rows), cols: Math.max(1, cols), withHeaderRow: header })
+      .run();
+    setTableInputOpen(false);
   };
 
   // Quick stats
@@ -527,7 +555,7 @@ export function TiptapEditor({
           </button>
         </div>
 
-        {/* Links & Images */}
+        {/* Links, Images & Tables */}
         <div className="flex items-center gap-0.5 border-r border-slate-200 px-1.5">
           <button
             type="button"
@@ -535,6 +563,7 @@ export function TiptapEditor({
             onClick={() => {
               setLinkInputOpen((prev) => !prev);
               setImageInputOpen(false);
+              setTableInputOpen(false);
               const previousUrl = editor.getAttributes("link")?.["href"];
               if (previousUrl) setLinkUrl(String(previousUrl));
             }}
@@ -566,6 +595,7 @@ export function TiptapEditor({
             onClick={() => {
               setImageInputOpen((prev) => !prev);
               setLinkInputOpen(false);
+              setTableInputOpen(false);
             }}
             className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all cursor-pointer ${
               imageInputOpen
@@ -576,6 +606,29 @@ export function TiptapEditor({
             }`}
           >
             <ImageIcon className="h-4 w-4" />
+          </button>
+
+          {/* Insert Table Button */}
+          <button
+            type="button"
+            title="Insert Table (Rows & Columns)"
+            onClick={() => {
+              setTableInputOpen((prev) => !prev);
+              setLinkInputOpen(false);
+              setImageInputOpen(false);
+            }}
+            className={`flex h-8 items-center gap-1.5 px-2.5 rounded-lg transition-all cursor-pointer ${
+              editor.isActive("table") || tableInputOpen
+                ? isLight
+                  ? "bg-emerald-700 text-white font-bold shadow-xs"
+                  : "bg-gold text-ink font-bold"
+                : isLight
+                ? "text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+                : "text-cream/80 hover:bg-white/10 hover:text-gold"
+            }`}
+          >
+            <TableIcon className="h-4 w-4" />
+            <span className="text-xs font-semibold hidden sm:inline">Table</span>
           </button>
         </div>
 
@@ -787,6 +840,205 @@ export function TiptapEditor({
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Table Insertion Banner Panel */}
+      {tableInputOpen && (
+        <div
+          className={`border-b p-4 px-5 animate-in slide-in-from-top-1 ${
+            isLight
+              ? "border-emerald-200 bg-emerald-50/90 text-slate-800"
+              : "border-gold/30 bg-[#13221b] text-cream"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div className="flex items-center gap-2">
+              <TableIcon className="h-4 w-4 text-emerald-700 font-bold" />
+              <span className="text-xs font-bold text-slate-800">Insert Table into Blog Content</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setTableInputOpen(false)}
+              className="text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4">
+            {/* Quick Presets */}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Presets:</span>
+              <button
+                type="button"
+                onClick={() => insertTable(3, 3, true)}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-emerald-600 hover:text-emerald-700 transition-colors cursor-pointer shadow-2xs"
+              >
+                3 × 3 (Standard)
+              </button>
+              <button
+                type="button"
+                onClick={() => insertTable(4, 3, true)}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-emerald-600 hover:text-emerald-700 transition-colors cursor-pointer shadow-2xs"
+              >
+                4 × 3 (Detailed Pricing)
+              </button>
+              <button
+                type="button"
+                onClick={() => insertTable(5, 2, true)}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-emerald-600 hover:text-emerald-700 transition-colors cursor-pointer shadow-2xs"
+              >
+                5 × 2 (Feature Checklist)
+              </button>
+            </div>
+
+            <div className="h-4 w-px bg-slate-300 hidden md:block" />
+
+            {/* Custom Rows & Columns */}
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                <span>Rows:</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={25}
+                  value={tableRows}
+                  onChange={(e) => setTableRows(Math.max(1, parseInt(e.target.value) || 1))}
+                  className="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-center font-bold text-slate-800 focus:border-emerald-600 focus:outline-none shadow-2xs"
+                />
+              </label>
+
+              <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                <span>Columns:</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={12}
+                  value={tableCols}
+                  onChange={(e) => setTableCols(Math.max(1, parseInt(e.target.value) || 1))}
+                  className="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-center font-bold text-slate-800 focus:border-emerald-600 focus:outline-none shadow-2xs"
+                />
+              </label>
+
+              <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={withHeaderRow}
+                  onChange={(e) => setWithHeaderRow(e.target.checked)}
+                  className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                />
+                <span>Include Header Row</span>
+              </label>
+
+              <button
+                type="button"
+                onClick={() => insertTable(tableRows, tableCols, withHeaderRow)}
+                className="rounded-lg bg-emerald-700 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 transition-colors cursor-pointer shadow-xs ml-1"
+              >
+                Insert Custom Table
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Contextual Active Table Controls (Visible when cursor is inside any Table) */}
+      {editor.isActive("table") && (
+        <div
+          className={`flex flex-wrap items-center gap-2 border-b p-2 px-4 animate-in fade-in duration-200 ${
+            isLight
+              ? "border-emerald-200 bg-emerald-100/70 text-slate-800"
+              : "border-gold/30 bg-[#162720] text-cream"
+          }`}
+        >
+          <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-900 mr-1 shrink-0">
+            <TableIcon className="h-3.5 w-3.5 text-emerald-700" />
+            <span>Table Tools:</span>
+          </div>
+
+          {/* Row Actions */}
+          <div className="flex items-center gap-1 border-r border-emerald-300/80 pr-2">
+            <button
+              type="button"
+              title="Add Row Above"
+              onClick={() => editor.chain().focus().addRowBefore().run()}
+              className="flex items-center gap-1 rounded bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-300 cursor-pointer shadow-2xs"
+            >
+              <Plus className="h-3 w-3 text-emerald-600" />
+              <span>Row Above</span>
+            </button>
+            <button
+              type="button"
+              title="Add Row Below"
+              onClick={() => editor.chain().focus().addRowAfter().run()}
+              className="flex items-center gap-1 rounded bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-300 cursor-pointer shadow-2xs"
+            >
+              <Plus className="h-3 w-3 text-emerald-600" />
+              <span>Row Below</span>
+            </button>
+            <button
+              type="button"
+              title="Delete Current Row"
+              onClick={() => editor.chain().focus().deleteRow().run()}
+              className="flex items-center gap-1 rounded bg-white px-2 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50 border border-slate-300 cursor-pointer shadow-2xs"
+            >
+              <Trash2 className="h-3 w-3 text-red-500" />
+              <span>Del Row</span>
+            </button>
+          </div>
+
+          {/* Column Actions */}
+          <div className="flex items-center gap-1 border-r border-emerald-300/80 pr-2">
+            <button
+              type="button"
+              title="Add Column to Left"
+              onClick={() => editor.chain().focus().addColumnBefore().run()}
+              className="flex items-center gap-1 rounded bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-300 cursor-pointer shadow-2xs"
+            >
+              <Plus className="h-3 w-3 text-emerald-600" />
+              <span>Col Left</span>
+            </button>
+            <button
+              type="button"
+              title="Add Column to Right"
+              onClick={() => editor.chain().focus().addColumnAfter().run()}
+              className="flex items-center gap-1 rounded bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-300 cursor-pointer shadow-2xs"
+            >
+              <Plus className="h-3 w-3 text-emerald-600" />
+              <span>Col Right</span>
+            </button>
+            <button
+              type="button"
+              title="Delete Current Column"
+              onClick={() => editor.chain().focus().deleteColumn().run()}
+              className="flex items-center gap-1 rounded bg-white px-2 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50 border border-slate-300 cursor-pointer shadow-2xs"
+            >
+              <Trash2 className="h-3 w-3 text-red-500" />
+              <span>Del Col</span>
+            </button>
+          </div>
+
+          {/* Header & Delete Table */}
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              title="Toggle Header Row"
+              onClick={() => editor.chain().focus().toggleHeaderRow().run()}
+              className="rounded bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-300 cursor-pointer shadow-2xs"
+            >
+              Toggle Header
+            </button>
+            <button
+              type="button"
+              title="Delete Entire Table"
+              onClick={() => editor.chain().focus().deleteTable().run()}
+              className="flex items-center gap-1 rounded bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-red-700 cursor-pointer shadow-xs ml-1"
+            >
+              <Trash2 className="h-3 w-3" />
+              <span>Delete Table</span>
+            </button>
+          </div>
         </div>
       )}
 
