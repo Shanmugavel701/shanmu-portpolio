@@ -6,6 +6,8 @@ import Placeholder from "@tiptap/extension-placeholder";
 import Underline from "@tiptap/extension-underline";
 import TextAlign from "@tiptap/extension-text-align";
 import { Table, TableRow, TableCell, TableHeader } from "@tiptap/extension-table";
+import { uploadImageToCloudinary, isCloudinaryConfigured } from "@/lib/cloudinary";
+import { optimizeImageToWebP, OptimizationResult } from "@/lib/imageOptimizer";
 import { useEffect, useState, useRef } from "react";
 import {
   Bold,
@@ -42,6 +44,7 @@ import {
   Link2,
   FileImage,
   Check,
+  RefreshCw,
 } from "lucide-react";
 
 interface TiptapEditorProps {
@@ -65,6 +68,9 @@ export function TiptapEditor({
   const [imageMode, setImageMode] = useState<"upload" | "url">("upload");
   const [imageUrl, setImageUrl] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState("");
+  const [inlineQuality, setInlineQuality] = useState(0.82);
+  const [lastInlineOptimization, setLastInlineOptimization] = useState<OptimizationResult | null>(null);
 
   // Table options state
   const [tableInputOpen, setTableInputOpen] = useState(false);
@@ -167,7 +173,7 @@ export function TiptapEditor({
     }
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -177,17 +183,38 @@ export function TiptapEditor({
     }
 
     setIsUploading(true);
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const result = event.target?.result as string;
-      if (result) {
-        editor.chain().focus().setImage({ src: result }).run();
-        setIsUploading(false);
-        setImageInputOpen(false);
-        if (fileInputRef.current) fileInputRef.current.value = "";
+    setUploadStatus("⚡ Converting to WebP format & optimizing...");
+    try {
+      // 1. Convert to modern WebP with smart resolution clamping (max 1400px width)
+      const opt = await optimizeImageToWebP(file, {
+        quality: inlineQuality,
+        maxWidth: 1400,
+        maxHeight: 1000,
+      });
+      setLastInlineOptimization(opt);
+
+      let targetUrl = opt.dataUrl;
+
+      // 2. Upload to Cloudinary CDN if configured
+      if (isCloudinaryConfigured()) {
+        setUploadStatus(`Uploading optimized WebP to CDN (${opt.optimizedFormatted})...`);
+        const cdnRes = await uploadImageToCloudinary(opt.file);
+        if (cdnRes.success && cdnRes.url) {
+          targetUrl = cdnRes.url;
+        }
       }
-    };
-    reader.readAsDataURL(file);
+
+      // 3. Insert WebP image directly into TipTap editor
+      editor.chain().focus().setImage({ src: targetUrl }).run();
+      setImageInputOpen(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    } catch (err: any) {
+      alert("Image conversion failed: " + (err.message || String(err)));
+    } finally {
+      setIsUploading(false);
+      setUploadStatus("");
+      if (e.target) e.target.value = "";
+    }
   };
 
   const insertTable = (rows = tableRows, cols = tableCols, header = withHeaderRow) => {
@@ -793,26 +820,82 @@ export function TiptapEditor({
 
           {/* Upload From Computer Form */}
           {imageMode === "upload" ? (
-            <div className="flex flex-col sm:flex-row items-center gap-3">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleFileUpload}
-                id="tiptap-image-file-input"
-                className="hidden"
-              />
-              <label
-                htmlFor="tiptap-image-file-input"
-                className="flex-1 w-full sm:w-auto flex items-center justify-center gap-2.5 rounded-xl border-2 border-dashed border-emerald-400 bg-white p-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-50/50 hover:border-emerald-600 transition-all cursor-pointer shadow-xs"
-              >
-                <FileImage className="h-4 w-4 text-emerald-600 shrink-0" />
-                <span>
-                  {isUploading
-                    ? "Processing and inserting image..."
-                    : "Click to Choose Image File from Computer (JPG, PNG, WebP, GIF)"}
+            <div className="space-y-3">
+              <div className="flex flex-col sm:flex-row items-center gap-3">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileUpload}
+                  id="tiptap-image-file-input"
+                  disabled={isUploading}
+                  className="hidden"
+                />
+                <label
+                  htmlFor="tiptap-image-file-input"
+                  className={`flex-1 w-full flex items-center justify-center gap-2.5 rounded-xl border-2 border-dashed p-3 text-xs font-semibold transition-all shadow-xs ${
+                    isUploading
+                      ? "border-emerald-300 bg-emerald-50 text-emerald-700 cursor-wait opacity-80"
+                      : "border-emerald-400 bg-white text-emerald-800 hover:bg-emerald-50/50 hover:border-emerald-600 cursor-pointer"
+                  }`}
+                >
+                  {isUploading ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 text-emerald-600 animate-spin shrink-0" />
+                      <span>{uploadStatus || "Converting to WebP format..."}</span>
+                    </>
+                  ) : (
+                    <>
+                      <FileImage className="h-4 w-4 text-emerald-600 shrink-0" />
+                      <span>Click to Select Any Image (PNG, JPG, BMP, GIF) ➔ Auto-Converts to WebP</span>
+                    </>
+                  )}
+                </label>
+              </div>
+
+              {/* WebP Quality Tier Selection & Details */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
+                <div className="flex items-center gap-2">
+                  <span className="font-semibold text-slate-700">WebP Quality:</span>
+                  <div className="flex items-center gap-1">
+                    {[
+                      { label: "Ultra (72%)", val: 0.72 },
+                      { label: "Balanced (82%)", val: 0.82 },
+                      { label: "High (90%)", val: 0.9 },
+                    ].map((tier) => (
+                      <button
+                        key={tier.val}
+                        type="button"
+                        onClick={() => setInlineQuality(tier.val)}
+                        className={`rounded px-2 py-0.5 font-bold transition-all cursor-pointer ${
+                          inlineQuality === tier.val
+                            ? "bg-emerald-700 text-white shadow-2xs"
+                            : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
+                        }`}
+                      >
+                        {tier.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <span className="text-[10px] text-emerald-700 font-medium">
+                  {isCloudinaryConfigured() ? "✓ CDN Upload Enabled" : "✓ Local WebP Engine Active"}
                 </span>
-              </label>
+              </div>
+
+              {/* Optimization stats badge if an image was converted */}
+              {lastInlineOptimization && (
+                <div className="flex items-center justify-between rounded-lg bg-emerald-100/70 border border-emerald-300 px-3 py-1.5 text-[11px] text-emerald-900">
+                  <span className="flex items-center gap-1.5 font-semibold">
+                    <Sparkles className="h-3 w-3 text-emerald-700" />
+                    Last Image: {lastInlineOptimization.originalFormatted} ➔ {lastInlineOptimization.optimizedFormatted}
+                  </span>
+                  <span className="font-bold text-emerald-800">
+                    {lastInlineOptimization.savedPercent}% reduced ({lastInlineOptimization.dimensions.width}×{lastInlineOptimization.dimensions.height}px)
+                  </span>
+                </div>
+              )}
             </div>
           ) : (
             /* Paste URL Form */

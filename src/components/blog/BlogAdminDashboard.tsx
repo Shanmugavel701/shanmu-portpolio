@@ -19,6 +19,7 @@ import { TiptapEditor } from "@/components/blog/TiptapEditor";
 import { SeoAnalysisPanel } from "@/components/blog/SeoAnalysisPanel";
 import { analyzeBlogPostSeo, autoFixBlogPostSeo } from "@/lib/seoAnalyzer";
 import { uploadImageToCloudinary, isCloudinaryConfigured } from "@/lib/cloudinary";
+import { optimizeImageToWebP, OptimizationResult } from "@/lib/imageOptimizer";
 import {
   Plus,
   Search,
@@ -105,6 +106,8 @@ export function BlogAdminDashboard() {
   const [activeTab, setActiveTab] = useState<"content" | "seo" | "preview">("content");
   const [tagInput, setTagInput] = useState("");
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [coverOptimizationInfo, setCoverOptimizationInfo] = useState<OptimizationResult | null>(null);
+  const [coverQuality, setCoverQuality] = useState<number>(0.82);
 
   // Delete confirmation
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
@@ -1479,7 +1482,7 @@ grant all on public.blogs to service_role;`;
                       </div>
                     )}
 
-                    {/* File Upload Button (Cloudinary CDN Integration) */}
+                    {/* File Upload Button (WebP Optimization & Cloudinary CDN Integration) */}
                     <div>
                       <input
                         type="file"
@@ -1495,35 +1498,38 @@ grant all on public.blogs to service_role;`;
                             return;
                           }
 
-                          // If Cloudinary ENV is configured, upload directly to CDN
-                          if (isCloudinaryConfigured()) {
-                            setIsUploadingImage(true);
-                            try {
-                              const res = await uploadImageToCloudinary(file);
+                          setIsUploadingImage(true);
+                          try {
+                            // 1. Optimize & Convert to WebP format using client-side engine
+                            const opt = await optimizeImageToWebP(file, {
+                              quality: coverQuality,
+                              maxWidth: 1920,
+                              maxHeight: 1080,
+                            });
+                            setCoverOptimizationInfo(opt);
+
+                            // 2. If Cloudinary is configured, upload the optimized WebP to CDN
+                            if (isCloudinaryConfigured()) {
+                              const res = await uploadImageToCloudinary(opt.file);
                               if (res.success && res.url) {
                                 setEditingPost({ ...editingPost, coverImage: res.url });
-                                showToast(`Uploaded to Cloudinary CDN successfully! (${res.format?.toUpperCase()})`);
+                                showToast(`✨ Converted to WebP! Reduced from ${opt.originalFormatted} to ${opt.optimizedFormatted} (${opt.savedPercent}% saved) & saved to CDN!`);
                               } else {
-                                alert(`Cloudinary upload failed: ${res.error}`);
+                                // Fallback to optimized WebP dataUrl
+                                setEditingPost({ ...editingPost, coverImage: opt.dataUrl });
+                                alert(`Cloudinary upload failed: ${res.error}\nSaved optimized WebP locally.`);
                               }
-                            } catch (err: any) {
-                              alert(`Upload error: ${err.message}`);
-                            } finally {
-                              setIsUploadingImage(false);
+                            } else {
+                              // Local fallback with tiny optimized WebP dataUrl
+                              setEditingPost({ ...editingPost, coverImage: opt.dataUrl });
+                              showToast(`✨ Converted to WebP! Reduced from ${opt.originalFormatted} to ${opt.optimizedFormatted} (${opt.savedPercent}% saved).`);
                             }
-                            return;
+                          } catch (err: any) {
+                            alert(`Image optimization error: ${err.message || String(err)}`);
+                          } finally {
+                            setIsUploadingImage(false);
+                            if (e.target) e.target.value = "";
                           }
-
-                          // Fallback to local DataURL if Cloudinary ENV is not yet added
-                          const reader = new FileReader();
-                          reader.onload = (event) => {
-                            const result = event.target?.result as string;
-                            if (result) {
-                              setEditingPost({ ...editingPost, coverImage: result });
-                              showToast("Cover image loaded locally (Add Cloudinary ENV for CDN saving)");
-                            }
-                          };
-                          reader.readAsDataURL(file);
                         }}
                       />
                       <label
@@ -1537,22 +1543,74 @@ grant all on public.blogs to service_role;`;
                         {isUploadingImage ? (
                           <>
                             <RefreshCw className="h-4 w-4 text-emerald-700 animate-spin" />
-                            <span>Uploading to Cloudinary CDN...</span>
+                            <span>Optimizing &amp; Converting to WebP...</span>
                           </>
                         ) : (
                           <>
                             <ImageIcon className="h-4 w-4 text-emerald-700" />
                             <span>
                               {isCloudinaryConfigured()
-                                ? "Upload Image to Cloudinary CDN"
-                                : "Upload Image (Set Cloudinary ENV for CDN)"}
+                                ? "Auto-Convert & Upload WebP (CDN)"
+                                : "Auto-Convert to WebP & Use Image"}
                             </span>
                           </>
                         )}
                       </label>
+
+                      {/* WebP Quality Control Selector */}
+                      <div className="flex items-center justify-between text-[11px] pt-2 text-slate-500">
+                        <span className="font-semibold text-slate-700 flex items-center gap-1">
+                          <span>WebP Quality:</span>
+                        </span>
+                        <div className="flex items-center gap-1 text-[11px]">
+                          {[
+                            { label: "Ultra (72%)", val: 0.72 },
+                            { label: "Balanced (82%)", val: 0.82 },
+                            { label: "High (90%)", val: 0.9 },
+                          ].map((tier) => (
+                            <button
+                              key={tier.val}
+                              type="button"
+                              onClick={() => setCoverQuality(tier.val)}
+                              className={`rounded px-2 py-0.5 font-bold transition-all cursor-pointer ${
+                                coverQuality === tier.val
+                                  ? "bg-emerald-700 text-white shadow-2xs"
+                                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                              }`}
+                            >
+                              {tier.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Optimization Live Stats Banner */}
+                      {coverOptimizationInfo && (
+                        <div className="mt-2.5 rounded-xl border border-emerald-300 bg-emerald-50/90 p-2.5 text-xs text-emerald-900 shadow-2xs space-y-1">
+                          <div className="flex items-center justify-between font-bold text-emerald-800">
+                            <span className="flex items-center gap-1.5">
+                              <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+                              Auto-Converted to .WebP
+                            </span>
+                            <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] text-white font-extrabold">
+                              {coverOptimizationInfo.savedPercent}% smaller
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between text-[11px] text-emerald-700">
+                            <span>
+                              Original: <strong>{coverOptimizationInfo.originalFormatted}</strong>
+                            </span>
+                            <span>➔</span>
+                            <span>
+                              WebP: <strong>{coverOptimizationInfo.optimizedFormatted}</strong> ({coverOptimizationInfo.dimensions.width}×{coverOptimizationInfo.dimensions.height}px)
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
                       {isCloudinaryConfigured() && (
                         <p className="mt-1 text-[10px] text-emerald-600 font-medium">
-                          ✓ Cloudinary connected: Images automatically compressed &amp; cached on global CDN.
+                          ✓ Cloudinary CDN connected: WebP images are cached &amp; delivered globally.
                         </p>
                       )}
                     </div>
