@@ -127,12 +127,23 @@ export function BlogAdminDashboard() {
     setBlogs(getStoredBlogs());
     verifyDatabase();
 
-    // Dynamically fetch from Supabase in background
+    // Dynamically fetch from Supabase
     fetchBlogsFromSupabase().then((remoteBlogs) => {
-      if (remoteBlogs && remoteBlogs.length > 0) {
+      if (Array.isArray(remoteBlogs)) {
         setBlogs(remoteBlogs);
       }
     });
+
+    // Cross-tab and real-time synchronization listener
+    const handleSync = () => {
+      setBlogs(getStoredBlogs());
+    };
+    window.addEventListener("shanmu_blogs_updated", handleSync);
+    window.addEventListener("storage", handleSync);
+    return () => {
+      window.removeEventListener("shanmu_blogs_updated", handleSync);
+      window.removeEventListener("storage", handleSync);
+    };
   }, []);
 
   const showToast = (msg: string) => {
@@ -143,7 +154,7 @@ export function BlogAdminDashboard() {
   const loadBlogs = async () => {
     setBlogs(getStoredBlogs());
     const remote = await fetchBlogsFromSupabase();
-    if (remote && remote.length > 0) {
+    if (Array.isArray(remote)) {
       setBlogs(remote);
     }
   };
@@ -298,11 +309,15 @@ grant all on public.blogs to service_role;`;
   };
 
   const handleDeletePost = async (id: string) => {
+    // Optimistically remove from state immediately
+    setBlogs((prev) => prev.filter((b) => b.id !== id));
+    setDeleteConfirmId(null);
+    showToast("Deleting article permanently...");
+
     await deleteBlogPost(id);
     await loadBlogs();
     await verifyDatabase();
-    setDeleteConfirmId(null);
-    showToast("Post deleted successfully");
+    showToast("Post permanently deleted from database & website");
   };
 
   const handleToggleStatus = async (id: string) => {
@@ -1021,13 +1036,13 @@ grant all on public.blogs to service_role;`;
                   </span>
                   <div className="space-y-1 font-sans">
                     <div className="text-xs text-emerald-800 flex items-center gap-1.5 truncate">
-                      <span>https://www.velzx.com/blog/reduce-page-load-time-d2c-wordpress</span>
+                      <span>https://www.velzx.com/blog/{blogs[0]?.slug || "your-article-slug"}</span>
                     </div>
                     <h4 className="text-base text-blue-700 hover:underline font-medium">
-                      How We Reduced Page Load Time from 6.8s to 1.1s | Shanmu
+                      {blogs[0]?.seoTitle || blogs[0]?.title || "Your High-Performance Article Title"} | Shanmu
                     </h4>
                     <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
-                      A deep dive into diagnosing render-blocking scripts, database query bloat, asset hydration overhead, and transforming a sluggish WooCommerce store.
+                      {blogs[0]?.seoDescription || blogs[0]?.excerpt || "Discover actionable web engineering blueprints, speed optimization case studies, and conversion strategies by Shanmu."}
                     </p>
                   </div>
                 </div>

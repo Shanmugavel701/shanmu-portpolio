@@ -39,189 +39,54 @@ export const BLOG_CATEGORIES = [
   "Case Studies",
 ] as const;
 
-export const INITIAL_BLOG_POSTS: BlogPost[] = [
-  {
-    id: "post-1",
-    title: "How We Reduced Page Load Time from 6.8s to 1.1s for a High-Volume D2C Brand",
-    slug: "reduce-page-load-time-d2c-wordpress",
-    excerpt:
-      "A deep dive into diagnosing render-blocking scripts, database query bloat, asset hydration overhead, and transforming a sluggish WooCommerce store into a lightning-fast conversion engine.",
-    coverImage:
-      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=80",
-    category: "Speed Optimization",
-    tags: ["WordPress", "Core Web Vitals", "WooCommerce", "Performance"],
-    author: {
-      name: "Shanmugavel",
-      role: "Website Developer & Growth Specialist",
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
-    },
-    publishedAt: "2026-03-15",
-    readTime: "6 min read",
-    status: "published",
-    views: 1420,
-    featured: true,
-    seoTitle: "Case Study: Speed Optimization from 6.8s to 1.1s | Shanmu",
-    seoDescription:
-      "Learn how Shanmu optimized a high-volume D2C WooCommerce store, slashing load times to 1.1s and boosting conversion rates by 140%.",
-    content: `
-      <h2>The Problem: High Traffic, Sub-1% Conversion, and Terrible Latency</h2>
-      <p>When the client approached me, their apparel brand was spending heavily on Meta and Google Ads, driving over 50,000 monthly visitors. However, the store's conversion rate was hovering at an abysmal <strong>0.85%</strong>.</p>
-      <p>Running a thorough audit across Google PageSpeed Insights and WebPageTest revealed severe bottlenecks:</p>
-      <ul>
-        <li><strong>First Contentful Paint (FCP):</strong> 3.4 seconds</li>
-        <li><strong>Largest Contentful Paint (LCP):</strong> 6.8 seconds</li>
-        <li><strong>Cumulative Layout Shift (CLS):</strong> 0.32 (causing accidental button clicks)</li>
-        <li><strong>Total Blocking Time (TBT):</strong> 1,450ms due to 48 unoptimized plugins</li>
-      </ul>
-
-      <blockquote>
-        "Speed is not just a vanity metric. A 1-second delay in page load time can reduce conversions by up to 20% in competitive e-commerce markets."
-      </blockquote>
-
-      <h2>Step 1: Eliminating Plugin Bloat & Asset Trimming</h2>
-      <p>The site had accumulated redundant plugins for carousels, social feeds, popups, and analytics trackers. We replaced 18 legacy plugins with clean, native JavaScript modules and consolidated Google Tag Manager scripts into a single asynchronous container.</p>
-
-      <h2>Step 2: Database Query & Object Caching Architecture</h2>
-      <p>WooCommerce stores frequently suffer from unindexed postmeta tables and autolad query bloat. We implemented:</p>
-      <ol>
-        <li>Redis Object Caching on the server to cache recurring transient and cart session queries.</li>
-        <li>Conversion of all product imagery to next-gen WebP formats with strict responsive <code>srcset</code> attributes.</li>
-        <li>Dynamic critical CSS inlining with asynchronous loading of non-critical stylesheets.</li>
-      </ol>
-
-      <h2>The Results: 1.1s Page Load and 140% Increase in Checkouts</h2>
-      <p>Within 48 hours of rolling out the new architecture, the results spoke for themselves:</p>
-      <ul>
-        <li>LCP dropped to <strong>1.1 seconds</strong> on mobile 4G connections.</li>
-        <li>Checkout conversion rate jumped from <strong>0.85% to 2.05% (+140%)</strong>.</li>
-        <li>Monthly gross merchandise value (GMV) increased by over ₹35 Lakhs without increasing ad spend.</li>
-      </ul>
-
-      <h2>Key Takeaway</h2>
-      <p>Investing in technical foundation and high-performance web engineering always generates higher ROI than throwing more budget into paid traffic on a leaking funnel.</p>
-    `,
-  },
-  {
-    id: "post-2",
-    title: "Why Custom WordPress Architecture Outperforms Bloated Theme Builders in 2026",
-    slug: "custom-wordpress-vs-bloated-theme-builders",
-    excerpt:
-      "Why relying on drag-and-drop page builders with 150 HTTP requests hurts your SEO, slows down mobile users, and costs your business thousands in lost leads.",
-    coverImage:
-      "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1400&q=80",
-    category: "WordPress & WooCommerce",
-    tags: ["WordPress", "Web Engineering", "Clean Code", "SEO"],
-    author: {
-      name: "Shanmugavel",
-      role: "Website Developer & Growth Specialist",
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
-    },
-    publishedAt: "2026-03-02",
-    readTime: "5 min read",
-    status: "published",
-    views: 980,
-    featured: false,
-    seoTitle: "Custom WordPress vs Theme Builders | Shanmu Web Engineering",
-    seoDescription:
-      "Discover why modern custom WordPress development beats bloated pre-made themes for Google rankings, speed, and long-term maintainability.",
-    content: `
-      <h2>The Illusion of Drag-and-Drop Builders</h2>
-      <p>Pre-made WordPress themes and visual page builders promise instant results without touching code. While they allow quick prototypes, they introduce catastrophic technical debt for serious businesses.</p>
-      
-      <h2>The Hidden Cost of Visual Builders</h2>
-      <p>When you inspect the DOM of a page built with standard commercial themes, you often encounter:</p>
-      <ul>
-        <li>Up to 25 nested <code>&lt;div&gt;</code> wrappers per section.</li>
-        <li>Dozens of unused CSS and JavaScript files loaded on every single page.</li>
-        <li>Brittle shortcode architectures that lock you into proprietary ecosystems.</li>
-      </ul>
-
-      <blockquote>
-        "Clean, semantic HTML and modular CSS will always outrank bloated visual code generated by automated builders."
-      </blockquote>
-
-      <h2>The Custom WordPress Solution</h2>
-      <p>By building with tailored Gutenberg blocks, custom post types, and headless or lightweight PHP rendering, your website achieves:</p>
-      <ol>
-        <li>Sub-second loading out of the box.</li>
-        <li>100/100 Core Web Vitals scores.</li>
-        <li>Complete design freedom with zero compromises on brand elegance.</li>
-      </ol>
-    `,
-  },
-  {
-    id: "post-3",
-    title: "Local SEO Playbook: How to Dominate Google Rankings in Coimbatore & Tier-2 Tech Hubs",
-    slug: "local-seo-playbook-coimbatore-tier2",
-    excerpt:
-      "A step-by-step blueprint for service businesses and industrial brands to capture high-intent commercial keywords and generate 50+ monthly inbound RFQs.",
-    coverImage:
-      "https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=1400&q=80",
-    category: "SEO & Growth",
-    tags: ["Local SEO", "Lead Gen", "Google Search", "B2B"],
-    author: {
-      name: "Shanmugavel",
-      role: "Website Developer & Growth Specialist",
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
-    },
-    publishedAt: "2026-02-18",
-    readTime: "7 min read",
-    status: "published",
-    views: 1890,
-    featured: true,
-    seoTitle: "Local SEO Playbook for B2B & Service Brands | Shanmu",
-    seoDescription:
-      "Master local SEO ranking signals, schema markup, and geo-targeted landing page strategies to dominate Google search results.",
-    content: `
-      <h2>Why Local Search Intent Converts at 40%+</h2>
-      <p>When decision-makers search for <em>"industrial website developer in Coimbatore"</em> or <em>"custom automation studio in Tamil Nadu"</em>, they are not browsing casually—they have active budget and urgent project requirements.</p>
-
-      <h2>The 4 Pillars of Local SEO Domination</h2>
-      
-      <h3>1. Hyper-Localized Schema Markup</h3>
-      <p>Standard meta tags are no longer sufficient. You must implement structured <code>LocalBusiness</code>, <code>ProfessionalService</code>, and <code>GeoCoordinates</code> JSON-LD schemas that clearly signal your service areas and physical footprint to Google and AI search engines like Perplexity and ChatGPT.</p>
-
-      <h3>2. Pillar & Cluster Content Silos</h3>
-      <p>Create focused landing pages for each specific service line (e.g. WordPress Development, E-Commerce, Local SEO) linked back to comprehensive city-level hubs.</p>
-
-      <h3>3. Google Business Profile Signal Consistency</h3>
-      <p>Ensure 100% NAP (Name, Address, Phone) consistency across your website footer, contact pages, and business citations.</p>
-    `,
-  },
-  {
-    id: "post-4",
-    title: "Designing High-Converting B2B SaaS Landing Pages: The Editorial Dark Mode Approach",
-    slug: "designing-high-converting-b2b-saas-landing-pages",
-    excerpt:
-      "Explore how combining typography-driven editorial design with subtle glassmorphism and interactive ROI calculators increases demo bookings by 3.4x.",
-    coverImage:
-      "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1400&q=80",
-    category: "UI/UX & Branding",
-    tags: ["UI/UX", "Editorial Design", "Conversion Rate", "SaaS"],
-    author: {
-      name: "Shanmugavel",
-      role: "Website Developer & Growth Specialist",
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
-    },
-    publishedAt: "2026-01-28",
-    readTime: "4 min read",
-    status: "published",
-    views: 760,
-    featured: false,
-    seoTitle: "Designing High-Converting B2B SaaS Landing Pages | Shanmu",
-    seoDescription:
-      "Learn the principles of luxury dark-mode aesthetics, editorial typography, and conversion funnels that convert technical B2B visitors into booked calls.",
-    content: `
-      <h2>The Problem with Generic SaaS Templates</h2>
-      <p>Most SaaS landing pages look identical: generic purple gradients, floating 3D spheres, and vague slogans like <em>"Supercharge your workflow"</em>. Buyers are fatigued by generic layouts.</p>
-
-      <h2>The Editorial Aesthetic: Authority Through Typography</h2>
-      <p>By contrasting refined serif headers (like <em>Cormorant Garamond</em>) with clean sans-serif body copy and emerald/gold accents, your product instantly communicates heritage, seriousness, and premium value.</p>
-    `,
-  },
-];
+/**
+ * 100% Dynamic & Real:
+ * No hardcoded demo articles. All articles are created and deleted dynamically
+ * via the Admin Dashboard and synchronized with Supabase.
+ */
+export const INITIAL_BLOG_POSTS: BlogPost[] = [];
 
 const STORAGE_KEY = "shanmu_blog_posts_v1";
+const DELETED_IDS_KEY = "shanmu_deleted_blog_ids";
+const STORAGE_INIT_KEY = "shanmu_blog_storage_initialized";
+
+/**
+ * Retrieves the set of IDs and slugs that the admin has permanently deleted.
+ */
+export function getDeletedBlogIds(): Set<string> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = localStorage.getItem(DELETED_IDS_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * Adds an article's ID and slug to the permanent tombstone registry.
+ */
+export function markBlogAsDeleted(id: string, slug?: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    const set = getDeletedBlogIds();
+    if (id) set.add(id);
+    if (slug) set.add(slug);
+    localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(Array.from(set)));
+  } catch (e) {
+    console.error("Error saving deleted blog ID:", e);
+  }
+}
+
+/**
+ * Checks whether an article has been deleted by ID or slug.
+ */
+export function isBlogDeleted(idOrSlug: string): boolean {
+  if (!idOrSlug) return false;
+  return getDeletedBlogIds().has(idOrSlug);
+}
 
 /**
  * Maps Supabase DB row to BlogPost object
@@ -284,29 +149,36 @@ export function mapBlogPostToRow(post: BlogPost): any {
  */
 export function getStoredBlogs(): BlogPost[] {
   if (typeof window === "undefined") {
-    return INITIAL_BLOG_POSTS;
+    return [];
   }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
+    const deleted = getDeletedBlogIds();
     if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_BLOG_POSTS));
-      return INITIAL_BLOG_POSTS;
+      return [];
     }
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
+    if (Array.isArray(parsed)) {
+      return parsed.filter(
+        (b) => b && typeof b === "object" && !deleted.has(b.id) && !deleted.has(b.slug)
+      );
     }
-    return INITIAL_BLOG_POSTS;
+    return [];
   } catch (e) {
     console.error("Error reading blog posts from storage:", e);
-    return INITIAL_BLOG_POSTS;
+    return [];
   }
 }
 
 export function saveStoredBlogs(blogs: BlogPost[]): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(blogs));
+    const deleted = getDeletedBlogIds();
+    const clean = (Array.isArray(blogs) ? blogs : []).filter(
+      (b) => b && !deleted.has(b.id) && !deleted.has(b.slug)
+    );
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+    localStorage.setItem(STORAGE_INIT_KEY, "true");
   } catch (e) {
     console.error("Error saving blog posts to storage:", e);
   }
@@ -351,33 +223,38 @@ export async function checkSupabaseConnection(): Promise<{
 }
 
 /**
- * Dynamically fetches all blogs from Supabase Database
- * Updates localStorage cache in background while preserving any unsynced local drafts
+ * Dynamically fetches all blogs from Supabase Database.
+ * Authoritative: updates localStorage cache in background.
  */
 export async function fetchBlogsFromSupabase(): Promise<BlogPost[]> {
+  const deleted = getDeletedBlogIds();
+
   try {
     const { data, error } = await supabase
       .from("blogs")
       .select("*")
-      .order("published_at", { ascending: false });
+      .order("created_at", { ascending: false });
 
     if (error) {
-      // If table does not exist or network is offline, return cached
       console.warn("Supabase fetch notice:", error.message);
       return getStoredBlogs();
     }
 
-    if (data && data.length > 0) {
-      const remoteBlogs = data.map(mapRowToBlogPost);
-      
-      // Merge remote blogs with local blogs so any pending admin posts are preserved
+    if (Array.isArray(data)) {
+      const remoteBlogs = data
+        .map(mapRowToBlogPost)
+        .filter((b) => !deleted.has(b.id) && !deleted.has(b.slug));
+
+      // Preserve any local uncommitted drafts created by admin that are not yet synced and not deleted
       const localBlogs = getStoredBlogs();
       const remoteIds = new Set(remoteBlogs.map((b) => b.id));
-      const unsynced = localBlogs.filter((b) => !remoteIds.has(b.id));
+      const localDrafts = localBlogs.filter(
+        (b) => b.status === "draft" && !remoteIds.has(b.id) && !deleted.has(b.id) && !deleted.has(b.slug)
+      );
 
-      const merged = [...remoteBlogs, ...unsynced];
-      saveStoredBlogs(merged);
-      return merged;
+      const combined = [...remoteBlogs, ...localDrafts];
+      saveStoredBlogs(combined);
+      return combined;
     }
 
     return getStoredBlogs();
@@ -388,13 +265,40 @@ export async function fetchBlogsFromSupabase(): Promise<BlogPost[]> {
 }
 
 export function getBlogBySlug(slug: string): BlogPost | undefined {
+  if (isBlogDeleted(slug)) return undefined;
   const blogs = getStoredBlogs();
-  return blogs.find((b) => b.slug === slug || b.id === slug);
+  return blogs.find((b) => (b.slug === slug || b.id === slug) && !isBlogDeleted(b.id));
 }
 
 export function getBlogById(id: string): BlogPost | undefined {
+  if (isBlogDeleted(id)) return undefined;
   const blogs = getStoredBlogs();
   return blogs.find((b) => b.id === id);
+}
+
+/**
+ * Asynchronously retrieves a blog post by slug or ID with fallback to Supabase
+ */
+export async function getBlogBySlugAsync(slug: string): Promise<BlogPost | null> {
+  if (isBlogDeleted(slug)) return null;
+
+  const cached = getBlogBySlug(slug);
+  if (cached) return cached;
+
+  try {
+    const { data, error } = await supabase
+      .from("blogs")
+      .select("*")
+      .or(`slug.eq.${slug},id.eq.${slug}`)
+      .limit(1);
+
+    if (error || !data || data.length === 0) return null;
+    const post = mapRowToBlogPost(data[0]);
+    if (isBlogDeleted(post.id) || isBlogDeleted(post.slug)) return null;
+    return post;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -467,10 +371,20 @@ export async function saveOrUpdateBlogPost(
     blogs.unshift(targetPost);
   }
 
+  // If un-deleting or updating, remove from tombstone
+  if (typeof window !== "undefined") {
+    const deleted = getDeletedBlogIds();
+    if (deleted.has(targetPost.id) || deleted.has(targetPost.slug)) {
+      deleted.delete(targetPost.id);
+      deleted.delete(targetPost.slug);
+      localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(Array.from(deleted)));
+    }
+  }
+
   // Update local cache immediately
   saveStoredBlogs(blogs);
 
-  // Sync dynamically to Supabase in background
+  // Sync dynamically to Supabase
   let syncedToCloud = false;
   let supabaseError: string | undefined = undefined;
 
@@ -488,6 +402,18 @@ export async function saveOrUpdateBlogPost(
     supabaseError = err?.message || "Failed to reach Supabase database.";
   }
 
+  // Dispatch real-time update event
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent("shanmu_blogs_updated", {
+        detail: { action: "save", id: targetPost.id, slug: targetPost.slug },
+      })
+    );
+    try {
+      localStorage.setItem("shanmu_blog_last_sync", String(Date.now()));
+    } catch {}
+  }
+
   return {
     post: targetPost,
     success: true,
@@ -497,20 +423,47 @@ export async function saveOrUpdateBlogPost(
 }
 
 /**
- * Deletes blog post from both Supabase and local cache
+ * Permanently deletes blog post from Supabase and local cache.
+ * Records in tombstone to prevent resurrection.
  */
 export async function deleteBlogPost(id: string): Promise<boolean> {
   const blogs = getStoredBlogs();
-  const filtered = blogs.filter((b) => b.id !== id);
+  const target = blogs.find((b) => b.id === id || b.slug === id);
+  const slug = target?.slug;
+
+  // 1. Mark in tombstone registry so neither cache nor background fetches restore it
+  markBlogAsDeleted(id, slug);
+
+  // 2. Remove immediately from local cached storage
+  const filtered = blogs.filter((b) => b.id !== id && b.slug !== id);
   saveStoredBlogs(filtered);
 
+  // 3. Delete from Supabase Database (by ID and by slug)
   try {
-    const { error } = await supabase.from("blogs").delete().eq("id", id);
-    if (error) {
-      console.warn("Supabase delete warning:", error.message);
+    const { error: errById } = await supabase.from("blogs").delete().eq("id", id);
+    if (errById) {
+      console.warn("Supabase delete by ID error:", errById.message);
+    }
+    if (slug) {
+      const { error: errBySlug } = await supabase.from("blogs").delete().eq("slug", slug);
+      if (errBySlug) {
+        console.warn("Supabase delete by slug error:", errBySlug.message);
+      }
     }
   } catch (err) {
     console.warn("Could not delete from Supabase:", err);
+  }
+
+  // 4. Broadcast deletion to all components and open tabs
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent("shanmu_blogs_updated", {
+        detail: { action: "delete", id, slug },
+      })
+    );
+    try {
+      localStorage.setItem("shanmu_blog_last_sync", String(Date.now()));
+    } catch {}
   }
 
   return true;
@@ -531,6 +484,15 @@ export async function toggleBlogPublishStatus(id: string): Promise<BlogPost | un
     } catch (err) {
       console.warn("Could not update status on Supabase:", err);
     }
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("shanmu_blogs_updated", {
+          detail: { action: "toggleStatus", id, status: target.status },
+        })
+      );
+    }
+
     return target;
   }
   return undefined;
@@ -551,6 +513,15 @@ export async function toggleBlogFeatured(id: string): Promise<BlogPost | undefin
     } catch (err) {
       console.warn("Could not update featured flag on Supabase:", err);
     }
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("shanmu_blogs_updated", {
+          detail: { action: "toggleFeatured", id, featured: target.featured },
+        })
+      );
+    }
+
     return target;
   }
   return undefined;
@@ -575,14 +546,17 @@ export async function incrementBlogViews(id: string): Promise<void> {
 }
 
 /**
- * Synchronizes all local blog articles to Supabase database
+ * Synchronizes local non-deleted blog articles to Supabase database
  */
 export async function syncLocalBlogsToSupabase(): Promise<{ success: boolean; count: number; error?: string }> {
   try {
     const blogs = getStoredBlogs();
+    if (blogs.length === 0) {
+      return { success: true, count: 0 };
+    }
     const rows = blogs.map(mapBlogPostToRow);
 
-    const { data, error } = await supabase.from("blogs").upsert(rows);
+    const { error } = await supabase.from("blogs").upsert(rows);
     if (error) {
       return { success: false, count: 0, error: error.message };
     }

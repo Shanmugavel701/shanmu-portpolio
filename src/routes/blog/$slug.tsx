@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BlogPostDetail } from "@/components/blog/BlogPostDetail";
-import { getBlogBySlug } from "@/lib/blogStorage";
+import { getBlogBySlug, getBlogBySlugAsync } from "@/lib/blogStorage";
 import {
   SITE_URL,
   siteNavigationSchema,
@@ -8,15 +8,19 @@ import {
 } from "@/data/seoSchemas";
 
 export const Route = createFileRoute("/blog/$slug")({
-  head: ({ params }) => {
-    const post = getBlogBySlug(params.slug);
+  loader: async ({ params }) => {
+    const post = await getBlogBySlugAsync(params.slug);
+    return { post };
+  },
+  head: ({ loaderData, params }) => {
+    const post = loaderData?.post || getBlogBySlug(params.slug);
     const title = post?.seoTitle || post?.title
       ? `${post.seoTitle || post.title} | Shanmu`
-      : "Article | Shanmu — Website Developer";
+      : "Article Not Found | Shanmu — Website Developer";
     const description =
       post?.seoDescription ||
       post?.excerpt ||
-      "Actionable web engineering insights, speed optimization case studies, and conversion strategies by Shanmugavel.";
+      "The requested article is not available or has been removed.";
     const coverImage = post?.coverImage || `${SITE_URL}/assets/Shanmu.jpeg`;
     const canonical = `${SITE_URL}/blog/${params.slug}`;
 
@@ -53,6 +57,10 @@ export const Route = createFileRoute("/blog/$slug")({
       { name: post?.title || "Article", url: `/blog/${params.slug}` },
     ]);
 
+    const robotsDirective = post
+      ? "index, follow, max-snippet:-1, max-image-preview:large"
+      : "noindex, nofollow";
+
     return {
       meta: [
         { title },
@@ -61,7 +69,7 @@ export const Route = createFileRoute("/blog/$slug")({
           name: "keywords",
           content: post?.tags?.join(", ") || "web development, WordPress, speed optimization, SEO, conversions",
         },
-        { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large" },
+        { name: "robots", content: robotsDirective },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "article" },

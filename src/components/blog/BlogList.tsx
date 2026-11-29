@@ -32,14 +32,12 @@ export function BlogList() {
   useEffect(() => {
     // Immediate render from cache
     const all = getStoredBlogs();
-    if (all && all.length > 0) {
-      setBlogs(all.filter((b) => b.status === "published"));
-    }
+    setBlogs(all.filter((b) => b.status === "published"));
 
-    // Fetch dynamic live updates from Supabase
+    // Fetch authoritative dynamic updates from Supabase
     fetchBlogsFromSupabase()
       .then((remote) => {
-        if (remote && remote.length > 0) {
+        if (Array.isArray(remote)) {
           setBlogs(remote.filter((b) => b.status === "published"));
         }
         setIsLoading(false);
@@ -47,6 +45,18 @@ export function BlogList() {
       .catch(() => {
         setIsLoading(false);
       });
+
+    // Real-time synchronization when admin deletes or modifies articles
+    const handleSync = () => {
+      const updated = getStoredBlogs();
+      setBlogs(updated.filter((b) => b.status === "published"));
+    };
+    window.addEventListener("shanmu_blogs_updated", handleSync);
+    window.addEventListener("storage", handleSync);
+    return () => {
+      window.removeEventListener("shanmu_blogs_updated", handleSync);
+      window.removeEventListener("storage", handleSync);
+    };
   }, []);
 
   const featuredPost = blogs.find((b) => b.featured) || blogs[0];
@@ -230,22 +240,26 @@ export function BlogList() {
             </div>
           ) : filteredBlogs.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-20 text-center">
-              <BookOpen className="h-12 w-12 text-muted-foreground/40 mb-3" />
+              <BookOpen className="h-12 w-12 text-gold/40 mb-3" />
               <h3 className="font-display text-2xl font-medium text-foreground">
-                No matching articles found
+                {blogs.length === 0 ? "No Articles Published Yet" : "No Matching Articles Found"}
               </h3>
-              <p className="mt-1 text-sm text-muted-foreground max-w-sm">
-                No articles match your current search query. Try choosing another category.
+              <p className="mt-2 text-sm text-muted-foreground max-w-sm">
+                {blogs.length === 0
+                  ? "New web engineering case studies, speed optimization blueprints, and technical publications will appear here once published."
+                  : "No articles match your current search query or filter. Try choosing another category."}
               </p>
-              <button
-                onClick={() => {
-                  setSearchQuery("");
-                  setSelectedCategory("all");
-                }}
-                className="mt-4 rounded-md bg-deep text-gold px-4 py-2 text-xs font-semibold"
-              >
-                Reset Filters
-              </button>
+              {blogs.length > 0 && (
+                <button
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSelectedCategory("all");
+                  }}
+                  className="mt-5 rounded-md bg-deep text-gold px-4 py-2 text-xs font-semibold hover:bg-gold hover:text-ink transition-colors"
+                >
+                  Reset Filters
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

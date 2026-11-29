@@ -3,9 +3,11 @@ import { Link } from "@tanstack/react-router";
 import {
   BlogPost,
   getBlogBySlug,
+  getBlogBySlugAsync,
   getStoredBlogs,
   incrementBlogViews,
   fetchBlogsFromSupabase,
+  isBlogDeleted,
 } from "@/lib/blogStorage";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -38,13 +40,24 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
     let isMounted = true;
     setIsLoading(true);
 
+    if (isBlogDeleted(slug)) {
+      setPost(null);
+      setIsLoading(false);
+      return;
+    }
+
     const handleLoad = (article: BlogPost) => {
       if (!isMounted) return;
+      if (isBlogDeleted(article.id) || isBlogDeleted(article.slug)) {
+        setPost(null);
+        setIsLoading(false);
+        return;
+      }
       setPost(article);
       setIsLoading(false);
       incrementBlogViews(article.id);
       const all = getStoredBlogs().filter(
-        (b) => b.id !== article.id && b.status === "published"
+        (b) => b.id !== article.id && b.status === "published" && !isBlogDeleted(b.id) && !isBlogDeleted(b.slug)
       );
       setRelatedPosts(all.slice(0, 3));
     };
@@ -55,24 +68,43 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
     }
 
     // Always fetch latest dynamic version from Supabase
-    fetchBlogsFromSupabase()
+    getBlogBySlugAsync(slug)
       .then((remote) => {
         if (!isMounted) return;
-        const remoteFound = remote.find((b) => b.slug === slug || b.id === slug);
-        if (remoteFound) {
-          handleLoad(remoteFound);
+        if (remote) {
+          handleLoad(remote);
         } else if (!found) {
+          setPost(null);
           setIsLoading(false);
         }
       })
       .catch(() => {
         if (isMounted && !found) {
+          setPost(null);
           setIsLoading(false);
         }
       });
 
+    // Real-time synchronization when post is deleted
+    const handleSync = (event: any) => {
+      const detail = event?.detail;
+      if (
+        detail?.action === "delete" &&
+        (detail.id === slug || detail.slug === slug || (post && post.id === detail.id))
+      ) {
+        setPost(null);
+      } else if (isBlogDeleted(slug)) {
+        setPost(null);
+      }
+    };
+
+    window.addEventListener("shanmu_blogs_updated", handleSync);
+    window.addEventListener("storage", handleSync);
+
     return () => {
       isMounted = false;
+      window.removeEventListener("shanmu_blogs_updated", handleSync);
+      window.removeEventListener("storage", handleSync);
     };
   }, [slug]);
 
