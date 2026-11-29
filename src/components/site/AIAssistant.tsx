@@ -84,7 +84,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; response: string; quickReplies?: str
   {
     keywords: ["contact", "email", "phone", "whatsapp", "call", "reach"],
     response:
-      "You can connect directly with Shanmu via WhatsApp (+91 7010146105), email (shanmugavelnkt@gmail.com), or by leaving your project brief right here. What works best for you?",
+      "You can connect directly with Shanmu via WhatsApp (+91 7010146105), email (hello@velzx.com), or by leaving your project brief right here. What works best for you?",
     quickReplies: ["💬 WhatsApp Now", "📝 Leave Project Info", "📧 Send an Email"],
   },
 ];
@@ -309,7 +309,7 @@ export function AIAssistant() {
             className="animate-bounce group flex cursor-pointer items-center gap-2.5 rounded-full border border-gold/40 bg-deep/95 px-4 py-2 text-xs font-poppins font-medium text-cream shadow-xl backdrop-blur-md transition-all duration-300 hover:border-gold hover:scale-105"
           >
             <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Need a quote or idea? <span className="text-gold font-semibold">Ask AI</span></span>
+            <span>Instant Project Estimates &amp; FAQs · <span className="text-gold font-semibold">Ask AI</span></span>
             <X
               className="h-3.5 w-3.5 opacity-60 hover:opacity-100"
               onClick={(e) => {
@@ -400,6 +400,14 @@ export function AIAssistant() {
                 <X className="h-4 w-4" />
               </button>
             </div>
+          </div>
+
+          {/* Privacy & Purpose Disclosure Banner */}
+          <div className="flex items-center justify-between border-b border-cream/10 bg-black/40 px-4 py-1.5 text-[10px] text-cream/70 font-poppins">
+            <span className="flex items-center gap-1.5">
+              <span>🔒 Private Session · Instant Project Estimation</span>
+            </span>
+            <span className="text-gold font-medium">VelzX AI</span>
           </div>
 
           {/* Messages Container */}

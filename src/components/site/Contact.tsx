@@ -103,7 +103,7 @@ export function Contact() {
             {/* Name */}
             <div>
               <label htmlFor="name" className="label-xs text-muted-foreground">
-                Name
+                Name <span className="text-gold">*</span>
               </label>
               <input id="name" name="name" required className={field} placeholder="Your name" />
             </div>
@@ -111,7 +111,7 @@ export function Contact() {
             {/* Email */}
             <div>
               <label htmlFor="email" className="label-xs text-muted-foreground">
-                Email
+                Email <span className="text-gold">*</span>
               </label>
               <input id="email" name="email" type="email" required className={field} placeholder="you@company.com" />
             </div>
@@ -119,9 +119,9 @@ export function Contact() {
             {/* Phone */}
             <div>
               <label htmlFor="phone" className="label-xs text-muted-foreground">
-                Phone *
+                Phone (Optional)
               </label>
-              <input id="phone" name="phone" type="tel" required className={field} placeholder="+91 98765 43210" />
+              <input id="phone" name="phone" type="tel" className={field} placeholder="+91 98765 43210" />
             </div>
 
             {/* Company */}
@@ -135,7 +135,7 @@ export function Contact() {
             {/* Service */}
             <div className="sm:col-span-2">
               <label htmlFor="need" className="label-xs text-muted-foreground">
-                What do you need? *
+                What do you need? <span className="text-gold">*</span>
               </label>
               <select id="need" name="need" required className={field} defaultValue="Website">
                 <option>Website</option>
@@ -151,7 +151,7 @@ export function Contact() {
             {/* Message */}
             <div className="sm:col-span-2">
               <label htmlFor="message" className="label-xs text-muted-foreground">
-                Message *
+                Message <span className="text-gold">*</span>
               </label>
               <textarea
                 id="message"
@@ -184,6 +184,13 @@ export function Contact() {
                   </>
                 )}
               </button>
+
+              <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+                🔒 We respect your privacy. No spam, ever. Your information is protected under international standards. Learn more in our{" "}
+                <a href="/privacy" className="underline hover:text-gold">
+                  Privacy Policy
+                </a>.
+              </p>
 
               {status === "success" && (
                 <p role="status" className="mt-4 label-xs text-gold">

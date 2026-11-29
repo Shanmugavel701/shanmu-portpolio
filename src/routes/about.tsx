@@ -40,11 +40,6 @@ export const Route = createFileRoute("/about")({
     meta: [
       { title: pageTitle },
       { name: "description", content: pageDescription },
-      {
-        name: "keywords",
-        content:
-          "Shanmugavel, Shanmu, website developer in Coimbatore, web developer Coimbatore, WordPress developer Coimbatore, freelance web developer India, digital growth specialist, custom web developer Tamil Nadu, hire WordPress developer",
-      },
       { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large" },
       { property: "og:title", content: pageTitle },
       { property: "og:description", content: pageDescription },

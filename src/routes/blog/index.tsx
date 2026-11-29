@@ -30,11 +30,6 @@ export const Route = createFileRoute("/blog/")({
     meta: [
       { title: pageTitle },
       { name: "description", content: pageDescription },
-      {
-        name: "keywords",
-        content:
-          "web development blog, WordPress speed optimization, WooCommerce case studies, technical SEO guides, Core Web Vitals blueprints, local SEO Coimbatore, Shanmugavel articles",
-      },
       { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large" },
       { property: "og:title", content: pageTitle },
       { property: "og:description", content: pageDescription },

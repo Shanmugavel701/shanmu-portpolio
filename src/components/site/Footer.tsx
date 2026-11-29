@@ -89,14 +89,18 @@ export function Footer() {
 
       {/* Bottom bar */}
       <div className="border-t border-cream/10">
-        <div className="mx-auto flex max-w-[1400px] flex-col gap-2 px-5 py-6 md:flex-row md:items-center md:justify-between md:px-10">
-          <p className="label-xs text-cream/45">© 2026 Shanmu. All Rights Reserved.</p>
-          <div className="flex items-center gap-4">
-            <a href="/admin/blog" className="label-xs text-cream/45 hover:text-gold transition-colors">
-              Admin Studio
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-3 px-5 py-6 md:flex-row md:items-center md:justify-between md:px-10">
+          <p className="label-xs text-cream/45">© 2026 VelzX by Shanmu. All Rights Reserved.</p>
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            <a href="/privacy" className="label-xs text-cream/50 hover:text-gold transition-colors">
+              Privacy Policy
             </a>
             <span className="text-cream/20">•</span>
-            <p className="label-xs text-cream/45">Built with creativity, technology &amp; purpose.</p>
+            <a href="/terms" className="label-xs text-cream/50 hover:text-gold transition-colors">
+              Terms of Service
+            </a>
+            <span className="text-cream/20">•</span>
+            <p className="label-xs text-cream/45">Built with performance, modern SEO &amp; purpose.</p>
           </div>
         </div>
       </div>

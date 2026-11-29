@@ -37,11 +37,6 @@ export const Route = createFileRoute("/contact")({
     meta: [
       { title: pageTitle },
       { name: "description", content: pageDescription },
-      {
-        name: "keywords",
-        content:
-          "contact website developer Coimbatore, hire WordPress developer India, web developer contact number Coimbatore, freelance web developer email, website design inquiry, book discovery call Shanmu",
-      },
       { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large" },
       { property: "og:title", content: pageTitle },
       { property: "og:description", content: pageDescription },

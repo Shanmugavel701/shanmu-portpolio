@@ -69,10 +69,12 @@ export function Stats() {
       />
 
       <div ref={ref} className="relative mx-auto max-w-[1400px] px-4 md:px-8">
+        <h2 className="sr-only">Key Performance Statistics and Growth Metrics</h2>
         <div className="grid grid-cols-2 gap-y-8 lg:grid-cols-4 lg:gap-y-0">
           {cards.map((card, index) => {
             const Icon = card.icon;
             const isLast = index === cards.length - 1;
+            const fullLabel = card.title ? `${card.title} — ${card.subtitle}` : `${card.prefix || ""}${card.value}${card.suffix || ""} ${card.subtitle}`;
 
             return (
               <div
@@ -86,8 +88,12 @@ export function Stats() {
                   <Icon className="h-5 w-5 stroke-[1.75]" aria-hidden="true" />
                 </div>
 
-                {/* Main Heading */}
-                <h3 className="font-poppins text-xl font-bold tracking-tight text-white sm:text-2xl md:text-3xl transition-transform duration-300 group-hover:scale-105">
+                {/* Main Metric Value */}
+                <div
+                  role="text"
+                  aria-label={fullLabel}
+                  className="font-poppins text-xl font-bold tracking-tight text-white sm:text-2xl md:text-3xl transition-transform duration-300 group-hover:scale-105"
+                >
                   {card.title ? (
                     card.title
                   ) : (
@@ -98,7 +104,7 @@ export function Stats() {
                       active={inView}
                     />
                   )}
-                </h3>
+                </div>
 
                 {/* Subtitle */}
                 <p className="mt-1.5 max-w-[220px] font-poppins text-xs font-normal leading-snug text-cream/70 sm:text-sm transition-colors duration-300 group-hover:text-cream/90">

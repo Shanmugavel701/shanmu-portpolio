@@ -30,9 +30,13 @@ export function Products() {
                   {p.category} · {p.status}
                 </span>
               </div>
-              <span className="label-xs mt-5 inline-flex items-center gap-2 text-foreground transition-colors group-hover:text-gold">
+              <a
+                href={p.href || "/products"}
+                className="label-xs mt-5 inline-flex items-center gap-2 text-foreground transition-colors group-hover:text-gold"
+                aria-label={`View ${p.name} details and architecture`}
+              >
                 View Product <span aria-hidden="true">→</span>
-              </span>
+              </a>
             </article>
           </Reveal>
         ))}

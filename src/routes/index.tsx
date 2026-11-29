@@ -22,10 +22,10 @@ import { faqs } from "@/data/site";
 
 import { siteNavigationSchema } from "@/data/seoSchemas";
 
-const SITE_URL = "https://shanmugavel.vercel.app";
-const title = "Shanmu | Website Developer & Digital Growth Specialist in India";
+const SITE_URL = "https://www.velzx.com";
+const title = "VelzX | Shanmu - Web Developer & Digital Growth";
 const description =
-  "Shanmu is a website developer and digital growth specialist based in Coimbatore, Tamil Nadu, India who builds custom WordPress, business, and e-commerce websites for startups, small businesses, and growing brands across India, UAE, USA, and UK.";
+  "Shanmu is a website developer in Coimbatore, India. Custom WordPress, high-converting business websites, and digital growth systems that scale.";
 
 // ── Rich JSON-LD Schemas (SEO, AEO & GEO) ──────────────────────────────────
 
@@ -37,7 +37,7 @@ const personSchema = {
   name: "Shanmugavel",
   alternateName: ["Shanmu", "Shanmugavel NKT"],
   url: SITE_URL,
-  email: "shanmugavelnkt@gmail.com",
+  email: "hello@velzx.com",
   telephone: "+917010146105",
   jobTitle: "Website Developer & Digital Growth Specialist",
   description,
@@ -86,7 +86,7 @@ const serviceSchema = {
   founder: { "@id": `${SITE_URL}/#person` },
   priceRange: "₹₹ - ₹₹₹",
   telephone: "+917010146105",
-  email: "shanmugavelnkt@gmail.com",
+  email: "hello@velzx.com",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Coimbatore",

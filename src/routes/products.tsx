@@ -71,11 +71,6 @@ export const Route = createFileRoute("/products")({
     meta: [
       { title: pageTitle },
       { name: "description", content: pageDescription },
-      {
-        name: "keywords",
-        content:
-          "Shadivi, VelzX, AI Growth Engine, SaaS products, creative automation studio, AI marketing tools, content scheduling SaaS India, Shanmugavel products",
-      },
       { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large" },
       { property: "og:title", content: pageTitle },
       { property: "og:description", content: pageDescription },
@@ -187,7 +182,10 @@ function ProductsPage() {
           <div className="mt-16 space-y-12">
             {productDeepDives.map((prod, i) => (
               <Reveal key={prod.name} delay={i * 80}>
-                <div className="rounded-2xl border border-border bg-card p-7 sm:p-10 shadow-sm transition-all duration-300 hover:border-gold/50">
+                <div
+                  id={prod.name.toLowerCase().replace(/\s+/g, "-")}
+                  className="rounded-2xl border border-border bg-card p-7 sm:p-10 shadow-sm transition-all duration-300 hover:border-gold/50 scroll-mt-28"
+                >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-6">
                     <div>
                       <div className="flex items-center gap-3">

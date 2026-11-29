@@ -65,10 +65,6 @@ export const Route = createFileRoute("/blog/$slug")({
       meta: [
         { title },
         { name: "description", content: description },
-        {
-          name: "keywords",
-          content: post?.tags?.join(", ") || "web development, WordPress, speed optimization, SEO, conversions",
-        },
         { name: "robots", content: robotsDirective },
         { property: "og:title", content: title },
         { property: "og:description", content: description },

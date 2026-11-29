@@ -40,11 +40,6 @@ export const Route = createFileRoute("/faq")({
     meta: [
       { title: pageTitle },
       { name: "description", content: pageDescription },
-      {
-        name: "keywords",
-        content:
-          "web development FAQ, website cost Coimbatore, WordPress developer rates India, website development timeline, hire freelance web developer FAQ, ecommerce website cost India, Shanmu FAQ",
-      },
       { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large" },
       { property: "og:title", content: pageTitle },
       { property: "og:description", content: pageDescription },

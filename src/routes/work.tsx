@@ -78,11 +78,6 @@ export const Route = createFileRoute("/work")({
     meta: [
       { title: pageTitle },
       { name: "description", content: pageDescription },
-      {
-        name: "keywords",
-        content:
-          "web development portfolio, case studies web design, WordPress case study, ecommerce redesign results, local SEO case study India, freelance developer portfolio Coimbatore, conversion rate optimization examples",
-      },
       { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large" },
       { property: "og:title", content: pageTitle },
       { property: "og:description", content: pageDescription },

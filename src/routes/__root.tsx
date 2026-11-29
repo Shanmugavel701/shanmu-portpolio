@@ -88,18 +88,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Shanmu is a website developer and digital growth specialist based in Coimbatore, Tamil Nadu, India who builds custom WordPress, business, and e-commerce websites for startups, small businesses, and growing brands across India, UAE, USA, and UK.",
+          "Shanmu is a website developer in Coimbatore, India. Custom WordPress, high-converting business websites, and digital growth systems that scale.",
       },
-      { name: "author", content: "Shanmugavel" },
-      {
-        name: "keywords",
-        content:
-          "website developer in Coimbatore, web developer in Coimbatore, website development company Coimbatore, WordPress developer Coimbatore, WordPress development Coimbatore, website development for small business, business website development, ecommerce website development, website redesign services, professional website development, website developer Tamil Nadu, website developer Chennai, website developer Bangalore, website developer India, website developer Dubai, website developer UAE, website developer USA, website developer UK, Shanmugavel, Shanmu, VelzX, Shadivi",
-      },
+      { name: "author", content: "Shanmu" },
       { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" },
       { name: "theme-color", content: "#0a0a0a" },
       { name: "rating", content: "general" },
-      { name: "revisit-after", content: "7 days" },
       { name: "language", content: "English" },
       { name: "geo.region", content: "IN-TN" },
       { name: "geo.placename", content: "Coimbatore, Tamil Nadu, India" },
@@ -107,26 +101,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "ICBM", content: "11.0168, 76.9558" },
 
       // ── Open Graph (SEO + AEO) ─────────────────────────────────────
-      { property: "og:site_name", content: "Shanmu" },
+      { property: "og:site_name", content: "VelzX by Shanmu" },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "en_IN" },
-      { property: "og:title", content: "Shanmu | Website Developer & Digital Growth Specialist in India" },
+      { property: "og:title", content: "VelzX | Shanmu - Web Developer & Digital Growth" },
       {
         property: "og:description",
         content:
-          "Freelance Website & WordPress Developer in Coimbatore, India. Custom business websites, WooCommerce stores, speed optimization & digital growth systems.",
+          "Custom WordPress, high-converting business websites, and digital growth systems by Shanmu in Coimbatore, India · Working Globally.",
       },
       { property: "og:url", content: "https://www.velzx.com/" },
       { property: "og:image", content: "https://www.velzx.com/og-image.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Shanmu — Website Developer & Digital Growth Specialist" },
+      { property: "og:image:alt", content: "VelzX by Shanmu — Web Developer & Digital Growth" },
 
       // ── Twitter / X Card ──────────────────────────────────────────
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@shanmu_og" },
       { name: "twitter:creator", content: "@shanmu_og" },
-      { name: "twitter:title", content: "Shanmu | Website Developer & Digital Growth Specialist in India" },
+      { name: "twitter:title", content: "VelzX | Shanmu - Web Developer & Digital Growth" },
       {
         name: "twitter:description",
         content: "Custom WordPress, Business Websites, E-Commerce & Lead Generation. Based in Coimbatore, India · Working Globally.",

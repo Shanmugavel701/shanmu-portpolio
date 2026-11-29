@@ -9,7 +9,8 @@ export const nav = [
 ];
 
 export const contact = {
-  email: "shanmugavelnkt@gmail.com",
+  email: "hello@velzx.com",
+  secondaryEmail: "shanmugavelnkt@gmail.com",
   instagram: "https://www.instagram.com/shanmu_og?igsi=NG9sNWI4Zm8yOXNm",
   linkedin: "https://www.linkedin.com/in/shanmugavel-nkt",
   whatsapp: "https://wa.me/917010146105",
@@ -144,6 +145,7 @@ export const products = [
     desc: "A modern SaaS platform engineered to simplify how businesses and creative agencies plan, schedule, and publish high-impact brand content.",
     category: "SaaS & Content Workflow",
     status: "Live & Scaling",
+    href: "/products#shadivi",
   },
   {
     name: "VelzX",
@@ -151,6 +153,7 @@ export const products = [
     desc: "A creative technology and automation studio building custom AI-powered digital tools, workflow automations, and growth systems for forward-thinking brands.",
     category: "Creative Technology & Automation",
     status: "Live & Active",
+    href: "/products#velzx",
   },
   {
     name: "AI Growth Engine",
@@ -158,6 +161,7 @@ export const products = [
     desc: "A proprietary framework combining Generative AI workflows with performance web development to personalize user journeys and accelerate inbound lead capture.",
     category: "AI & Lead Intelligence",
     status: "Active Deployment",
+    href: "/products#ai-growth-engine",
   },
 ];
 

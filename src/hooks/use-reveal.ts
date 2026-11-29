@@ -30,12 +30,16 @@ export function useInView<T extends HTMLElement>(threshold = 0.2) {
 }
 
 export function useCountUp(target: number, active: boolean, duration = 1400) {
-  const [value, setValue] = useState(0);
+  // Initialize with target value so SSR and initial HTML source render real numbers
+  const [value, setValue] = useState(target);
+  const animatedRef = useRef(false);
 
   useEffect(() => {
-    if (!active) return;
+    if (!active || animatedRef.current) return;
+    animatedRef.current = true;
     let frame = 0;
     const start = performance.now();
+    setValue(0);
     const tick = (now: number) => {
       const p = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - p, 3);

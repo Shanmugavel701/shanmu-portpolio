@@ -70,17 +70,21 @@ export function Portfolio() {
                   </div>
                 </div>
 
-                <div className="mt-6 flex items-center justify-between border-t border-gold/30 bg-gold/5 -mx-5 -mb-5 sm:-mx-7 sm:-mb-7 px-5 sm:px-7 py-4 rounded-b-2xl">
+                <a
+                  href="/contact"
+                  aria-label={`Discuss a project like ${p.title}`}
+                  className="mt-6 flex items-center justify-between border-t border-gold/30 bg-gold/5 -mx-5 -mb-5 sm:-mx-7 sm:-mb-7 px-5 sm:px-7 py-4 rounded-b-2xl transition-all duration-300 hover:bg-gold/15 cursor-pointer"
+                >
                   <span className="font-poppins text-xs font-semibold text-gold tracking-wide">
                     🏆 {p.result}
                   </span>
                   <span
                     aria-hidden="true"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-gold/10 text-gold transition-transform duration-300 group-hover:translate-x-1 group-hover:bg-gold group-hover:text-ink text-sm"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-gold/10 text-gold transition-transform duration-300 group-hover:translate-x-1 group-hover:bg-gold group-hover:text-ink text-sm shrink-0 ml-2"
                   >
                     →
                   </span>
-                </div>
+                </a>
               </article>
             </Reveal>
           );

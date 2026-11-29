@@ -1,4 +1,4 @@
-import aboutPortrait from "@/assets/Shanmu Entreprenuer.png";
+import aboutPortrait from "@/assets/shanmu-entrepreneur.png";
 import { Reveal, SectionLabel } from "./Reveal";
 
 const disciplines = [

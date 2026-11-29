@@ -3,7 +3,7 @@
  * Designed for Google Search, Perplexity AI, ChatGPT Search, Gemini, and Schema.org standards.
  */
 
-export const SITE_URL = "https://shanmugavel.vercel.app";
+export const SITE_URL = "https://www.velzx.com";
 
 /**
  * SiteNavigationElement Schema:
@@ -101,7 +101,7 @@ export const personSchema = {
   name: "Shanmugavel",
   alternateName: ["Shanmu", "Shanmugavel NKT"],
   url: SITE_URL,
-  email: "shanmugavelnkt@gmail.com",
+  email: "hello@velzx.com",
   telephone: "+917010146105",
   jobTitle: "Website Developer & Digital Growth Specialist",
   description:
@@ -155,7 +155,7 @@ export const professionalServiceSchema = {
   founder: { "@id": `${SITE_URL}/#person` },
   priceRange: "₹₹ - ₹₹₹",
   telephone: "+917010146105",
-  email: "shanmugavelnkt@gmail.com",
+  email: "hello@velzx.com",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Coimbatore",
