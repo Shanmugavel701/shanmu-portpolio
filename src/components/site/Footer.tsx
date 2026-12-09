@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Instagram, Linkedin, MessageCircle, ArrowRight } from "lucide-react";
 import { contact, nav } from "@/data/site";
 
@@ -76,13 +77,13 @@ export function Footer() {
             </p>
           </div>
           <div className="mt-6">
-            <a
-              href="/contact"
-              className="inline-flex items-center gap-3 border border-gold bg-gold/10 px-7 py-3.5 label-xs text-gold font-medium tracking-widest transition-all duration-300 hover:bg-gold hover:text-ink hover:shadow-lg"
+            <Link
+              to="/contact"
+              className="group inline-flex items-center gap-3 border border-gold bg-gold/10 px-7 py-3.5 label-xs text-gold font-medium tracking-widest transition-all duration-300 hover:bg-gold hover:text-ink hover:shadow-lg"
             >
               Connect with Me
               <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -90,7 +91,7 @@ export function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-cream/10">
         <div className="mx-auto flex max-w-[1400px] flex-col gap-3 px-5 py-6 md:flex-row md:items-center md:justify-between md:px-10">
-          <p className="label-xs text-cream/45">© 2026 VelzX by Shanmu. All Rights Reserved.</p>
+          <p className="label-xs text-cream/45">© {new Date().getFullYear()} VelzX by Shanmu. All Rights Reserved.</p>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <a href="/privacy" className="label-xs text-cream/50 hover:text-gold transition-colors">
               Privacy Policy

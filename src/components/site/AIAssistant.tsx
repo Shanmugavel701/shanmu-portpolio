@@ -3,19 +3,12 @@ import {
   Sparkles,
   X,
   Send,
-  MessageSquare,
   Bot,
-  User,
-  Phone,
   ArrowRight,
-  CheckCircle2,
-  RefreshCw,
-  ExternalLink,
-  ChevronDown,
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { contact, services } from "@/data/site";
+import { contact } from "@/data/site";
 import { speakFemaleVoice, setVoiceMuted } from "@/lib/speech";
 
 interface Message {
@@ -41,7 +34,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; response: string; quickReplies?: str
     ],
   },
   {
-    keywords: ["services", "what you do", "offer", "help", "work"],
+    keywords: ["services", "what you do", "offer", "help", "work", "brand", "ui/ux", "design", "video"],
     response:
       "Shanmu specializes in revenue-focused digital services:\n\n• **WordPress & Business Website Development**: Ultra-fast, SEO-optimized custom websites\n• **E-Commerce & Landing Pages**: High-converting WooCommerce stores & sales funnels\n• **Brand Identity & UI/UX**: Distinctive visual design in Figma\n• **Video Editing**: High-engagement short-form reels & promotional videos\n• **Digital Marketing & SEO**: Full-funnel search rankings and lead engines\n\nWhich service does your business need?",
     quickReplies: [
@@ -52,7 +45,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; response: string; quickReplies?: str
     ],
   },
   {
-    keywords: ["website", "web", "development", "wordpress", "landing page", "ecommerce", "woocommerce", "redesign", "speed"],
+    keywords: ["website", "web", "development", "wordpress", "landing page", "ecommerce", "e-commerce", "woocommerce", "redesign", "speed"],
     response:
       "We build custom WordPress websites, WooCommerce stores, and high-converting landing pages engineered for sub-1.5s load times, Google Core Web Vitals, and maximum lead conversion. We don't use bloated pre-made templates.\n\nWould you like a custom quote or website audit?",
     quickReplies: ["📋 Get a Website Quote", "🌟 View Case Studies", "💬 Chat on WhatsApp"],
@@ -70,7 +63,13 @@ const KNOWLEDGE_BASE: { keywords: string[]; response: string; quickReplies?: str
     quickReplies: ["💬 WhatsApp Now", "📝 Get a Project Quote", "📧 Send an Email"],
   },
   {
-    keywords: ["marketing", "growth", "lead", "ads", "seo", "social"],
+    keywords: ["case studies", "portfolio", "results", "projects"],
+    response:
+      "Shanmu has delivered measurable ROI across D2C e-commerce (+140% checkout conversion, 1.1s load time), B2B SaaS (3.4x demo bookings), and industrial local SEO (#1 rank for 12+ keywords). You can explore full breakdowns on the Work page or request a tailored quote.",
+    quickReplies: ["💰 Get a Project Quote", "💬 Chat on WhatsApp"],
+  },
+  {
+    keywords: ["marketing", "growth", "lead", "ads", "seo", "social", "search rankings", "rankings", "google"],
     response:
       "Our SEO and digital marketing systems have generated over ₹2Cr+ in client revenue. We focus on ranking for high-intent commercial keywords, technical SEO, and building high-converting paid & organic funnels.",
     quickReplies: ["🚀 Scale My Search Rankings", "📞 Schedule Consultation", "💬 WhatsApp Chat"],
@@ -82,9 +81,9 @@ const KNOWLEDGE_BASE: { keywords: string[]; response: string; quickReplies?: str
     quickReplies: ["🌟 View Case Studies", "📝 Start a Project", "💬 Contact Directly"],
   },
   {
-    keywords: ["contact", "email", "phone", "whatsapp", "call", "reach"],
+    keywords: ["contact", "email", "phone", "whatsapp", "call", "reach", "consultation", "book", "schedule"],
     response:
-      "You can connect directly with Shanmu via WhatsApp (+91 7010146105), email (hello@velzx.com), or by leaving your project brief right here. What works best for you?",
+      "You can connect directly with Shanmu via WhatsApp (+91 70101 46105), email (shanmugavelnkt@gmail.com), or by leaving your project brief right here. What works best for you?",
     quickReplies: ["💬 WhatsApp Now", "📝 Leave Project Info", "📧 Send an Email"],
   },
 ];
@@ -215,7 +214,12 @@ export function AIAssistant() {
     setSubmitError("");
 
     try {
-      const webhookUrl = (import.meta.env["VITE_SHEETS_WEBHOOK"] as string) || "";
+      const webhookUrl = ((import.meta.env["VITE_SHEETS_WEBHOOK"] as string) || "").trim();
+      if (!webhookUrl || webhookUrl.toLowerCase().includes("your_deployment_id")) {
+        setSubmitError("Lead form is not configured yet. Please reach out directly via WhatsApp or email.");
+        setIsSubmitting(false);
+        return;
+      }
       const payload = {
         name: leadForm.name.trim(),
         email: leadForm.email.trim(),
@@ -267,7 +271,7 @@ export function AIAssistant() {
       const waText = encodeURIComponent(
         `Hi Shanmu, I visited your portfolio website and would like to discuss a project.`,
       );
-      window.open(`https://wa.me/917010146105?text=${waText}`, "_blank");
+      window.open(`${contact.whatsapp}?text=${waText}`, "_blank", "noopener,noreferrer");
       return;
     }
 
@@ -304,19 +308,23 @@ export function AIAssistant() {
       <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2">
         {/* Subtle Greeting Bubble when closed */}
         {!isOpen && hasUnread && (
-          <div
-            onClick={() => setIsOpen(true)}
-            className="animate-bounce group flex cursor-pointer items-center gap-2.5 rounded-full border border-gold/40 bg-deep/95 px-4 py-2 text-xs font-poppins font-medium text-cream shadow-xl backdrop-blur-md transition-all duration-300 hover:border-gold hover:scale-105"
-          >
-            <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Instant Project Estimates &amp; FAQs · <span className="text-gold font-semibold">Ask AI</span></span>
-            <X
-              className="h-3.5 w-3.5 opacity-60 hover:opacity-100"
-              onClick={(e) => {
-                e.stopPropagation();
-                setHasUnread(false);
-              }}
-            />
+          <div className="animate-bounce group flex items-center gap-2 rounded-full border border-gold/40 bg-deep/95 px-4 py-2 text-xs font-poppins font-medium text-cream shadow-xl backdrop-blur-md transition-all duration-300 hover:border-gold hover:scale-105">
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              className="flex cursor-pointer items-center gap-2.5 text-left"
+            >
+              <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+              <span>Instant Project Estimates &amp; FAQs · <span className="text-gold font-semibold">Ask AI</span></span>
+            </button>
+            <button
+              type="button"
+              aria-label="Dismiss greeting"
+              onClick={() => setHasUnread(false)}
+              className="flex h-4 w-4 items-center justify-center rounded-full opacity-60 hover:opacity-100"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
         )}
 
@@ -345,6 +353,7 @@ export function AIAssistant() {
       {isOpen && (
         <div
           role="dialog"
+          aria-modal="true"
           aria-label="Shanmu AI Assistant"
           className="fixed bottom-24 right-4 sm:right-6 z-50 flex w-[calc(100vw-2rem)] sm:w-[390px] flex-col overflow-hidden rounded-3xl border border-gold/30 bg-[#0c2418]/95 shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl font-poppins text-cream animate-in fade-in zoom-in-95 duration-200"
           style={{ height: "min(580px, calc(100dvh - 7rem))" }}
@@ -436,8 +445,9 @@ export function AIAssistant() {
                   {m.isLeadForm && !leadSubmitted && (
                     <form onSubmit={handleLeadSubmit} className="mt-3.5 space-y-2.5 border-t border-cream/15 pt-3">
                       <div>
-                        <label className="block text-[0.68rem] text-cream/75 mb-1 font-medium">Your Name *</label>
+                        <label htmlFor="ai-lead-name" className="block text-[0.68rem] text-cream/75 mb-1 font-medium">Your Name *</label>
                         <input
+                          id="ai-lead-name"
                           type="text"
                           required
                           value={leadForm.name}
@@ -448,8 +458,9 @@ export function AIAssistant() {
                       </div>
 
                       <div>
-                        <label className="block text-[0.68rem] text-cream/75 mb-1 font-medium">Email *</label>
+                        <label htmlFor="ai-lead-email" className="block text-[0.68rem] text-cream/75 mb-1 font-medium">Email *</label>
                         <input
+                          id="ai-lead-email"
                           type="email"
                           required
                           value={leadForm.email}
@@ -460,8 +471,9 @@ export function AIAssistant() {
                       </div>
 
                       <div>
-                        <label className="block text-[0.68rem] text-cream/75 mb-1 font-medium">Phone *</label>
+                        <label htmlFor="ai-lead-phone" className="block text-[0.68rem] text-cream/75 mb-1 font-medium">Phone *</label>
                         <input
+                          id="ai-lead-phone"
                           type="tel"
                           required
                           value={leadForm.phone}
@@ -472,8 +484,9 @@ export function AIAssistant() {
                       </div>
 
                       <div>
-                        <label className="block text-[0.68rem] text-cream/75 mb-1 font-medium">Company (Optional)</label>
+                        <label htmlFor="ai-lead-company" className="block text-[0.68rem] text-cream/75 mb-1 font-medium">Company (Optional)</label>
                         <input
+                          id="ai-lead-company"
                           type="text"
                           value={leadForm.company}
                           onChange={(e) => setLeadForm({ ...leadForm, company: e.target.value })}
@@ -483,8 +496,9 @@ export function AIAssistant() {
                       </div>
 
                       <div>
-                        <label className="block text-[0.68rem] text-cream/75 mb-1 font-medium">Service Needed *</label>
+                        <label htmlFor="ai-lead-service" className="block text-[0.68rem] text-cream/75 mb-1 font-medium">Service Needed *</label>
                         <select
+                          id="ai-lead-service"
                           required
                           value={leadForm.service}
                           onChange={(e) => setLeadForm({ ...leadForm, service: e.target.value })}
@@ -501,8 +515,9 @@ export function AIAssistant() {
                       </div>
 
                       <div>
-                        <label className="block text-[0.68rem] text-cream/75 mb-1 font-medium">Project Brief / Message *</label>
+                        <label htmlFor="ai-lead-message" className="block text-[0.68rem] text-cream/75 mb-1 font-medium">Project Brief / Message *</label>
                         <textarea
+                          id="ai-lead-message"
                           required
                           rows={2}
                           value={leadForm.message}

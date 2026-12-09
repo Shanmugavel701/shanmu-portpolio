@@ -26,8 +26,6 @@ function Counter({
 export function Stats() {
   const { ref, inView } = useInView<HTMLDivElement>(0.25);
 
-  const cardIcons = [Award, Briefcase, TrendingUp, Users];
-
   const cards = [
     {
       icon: Award,
@@ -90,7 +88,6 @@ export function Stats() {
 
                 {/* Main Metric Value */}
                 <div
-                  role="text"
                   aria-label={fullLabel}
                   className="font-poppins text-xl font-bold tracking-tight text-white sm:text-2xl md:text-3xl transition-transform duration-300 group-hover:scale-105"
                 >

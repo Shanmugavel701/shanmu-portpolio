@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Navbar } from "@/components/site/Navbar";
 import { PageHeader } from "@/components/site/PageHeader";
 import { FAQ } from "@/components/site/FAQ";
@@ -6,7 +6,7 @@ import { FinalCTA } from "@/components/site/FinalCTA";
 import { Footer } from "@/components/site/Footer";
 import { AIAssistant } from "@/components/site/AIAssistant";
 import { Reveal, SectionLabel } from "@/components/site/Reveal";
-import { faqs } from "@/data/site";
+import { faqs, contact } from "@/data/site";
 import {
   SITE_URL,
   siteNavigationSchema,
@@ -45,10 +45,11 @@ export const Route = createFileRoute("/faq")({
       { property: "og:description", content: pageDescription },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl },
-      { property: "og:image", content: `${SITE_URL}/assets/Shanmu.jpeg` },
+      { property: "og:image", content: `${SITE_URL}/og-image.png` },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: pageTitle },
       { name: "twitter:description", content: pageDescription },
+      { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
       {
         name: "ai:description",
         content:
@@ -154,14 +155,14 @@ function FaqPage() {
                 Get an immediate direct answer about your specific website goals, tech requirements, or investment estimate.
               </p>
               <div className="mt-8 flex flex-wrap justify-center items-center gap-4">
-                <a
-                  href="/contact"
+                <Link
+                  to="/contact"
                   className="inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 font-poppins text-xs font-semibold text-ink tracking-wider transition-all duration-300 hover:bg-gold/90 hover:scale-105 shadow-lg"
                 >
                   <MessageSquare className="h-4 w-4" /> Send Direct Inquiry
-                </a>
+                </Link>
                 <a
-                  href="https://wa.me/917010146105"
+                  href={contact.whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/5 px-7 py-3.5 font-poppins text-xs font-semibold text-gold tracking-wider transition-all duration-300 hover:bg-gold hover:text-ink hover:border-gold shadow-sm"

@@ -283,17 +283,33 @@ export async function getBlogBySlugAsync(slug: string): Promise<BlogPost | null>
   if (isBlogDeleted(slug)) return null;
 
   const cached = getBlogBySlug(slug);
-  if (cached) return cached;
+  if (cached && cached.status === "published") return cached;
 
   try {
-    const { data, error } = await supabase
+    const { data: bySlug, error: slugError } = await supabase
       .from("blogs")
       .select("*")
-      .or(`slug.eq.${slug},id.eq.${slug}`)
-      .limit(1);
+      .eq("slug", slug)
+      .eq("status", "published")
+      .maybeSingle();
 
-    if (error || !data || data.length === 0) return null;
-    const post = mapRowToBlogPost(data[0]);
+    let row = !slugError ? bySlug : null;
+
+    if (!row) {
+      const { data: byId, error: idError } = await supabase
+        .from("blogs")
+        .select("*")
+        .eq("id", slug)
+        .eq("status", "published")
+        .maybeSingle();
+
+      if (!idError) {
+        row = byId;
+      }
+    }
+
+    if (!row) return null;
+    const post = mapRowToBlogPost(row);
     if (isBlogDeleted(post.id) || isBlogDeleted(post.slug)) return null;
     return post;
   } catch {

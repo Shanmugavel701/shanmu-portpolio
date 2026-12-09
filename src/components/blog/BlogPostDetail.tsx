@@ -11,6 +11,7 @@ import {
 } from "@/lib/blogStorage";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
+import { contact } from "@/data/site";
 import {
   ArrowLeft,
   Calendar,
@@ -29,18 +30,24 @@ import {
 
 interface BlogPostDetailProps {
   slug: string;
+  initialPost?: BlogPost | null;
 }
 
-export function BlogPostDetail({ slug }: BlogPostDetailProps) {
-  const [post, setPost] = useState<BlogPost | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+export function BlogPostDetail({ slug, initialPost = null }: BlogPostDetailProps) {
+  const [post, setPost] = useState<BlogPost | null>(initialPost);
+  const [isLoading, setIsLoading] = useState(!initialPost);
   const [relatedPosts, setRelatedPosts] = useState<BlogPost[]>([]);
   const [copied, setCopied] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
-    setIsLoading(true);
+    if (initialPost && (initialPost.slug === slug || initialPost.id === slug)) {
+      setPost(initialPost);
+      setIsLoading(false);
+    } else {
+      setIsLoading(true);
+    }
 
     if (isBlogDeleted(slug)) {
       setPost(null);
@@ -89,7 +96,10 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
       updateRelated(article.id, article.slug);
     };
 
-    const found = getBlogBySlug(slug);
+    const found =
+      initialPost && (initialPost.slug === slug || initialPost.id === slug)
+        ? initialPost
+        : getBlogBySlug(slug);
     if (found) {
       handleLoad(found);
     }
@@ -115,13 +125,21 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
     // Real-time synchronization when post is deleted
     const handleSync = (event: any) => {
       const detail = event?.detail;
-      if (
-        detail?.action === "delete" &&
-        (detail.id === slug || detail.slug === slug || (post && post.id === detail.id))
-      ) {
+      if (isBlogDeleted(slug)) {
         setPost(null);
-      } else if (isBlogDeleted(slug)) {
-        setPost(null);
+        return;
+      }
+      if (detail?.action === "delete") {
+        setPost((current) => {
+          if (
+            detail.id === slug ||
+            detail.slug === slug ||
+            (current && current.id === detail.id)
+          ) {
+            return null;
+          }
+          return current;
+        });
       }
     };
 
@@ -444,7 +462,7 @@ export function BlogPostDetail({ slug }: BlogPostDetailProps) {
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                   <a
-                    href="https://wa.me/919944747087?text=Hi%20Shanmu,%20I%20read%20your%20article%20and%20would%20like%20to%20discuss%20a%20website%20project."
+                    href={`${contact.whatsapp}?text=Hi%20Shanmu,%20I%20read%20your%20article%20and%20would%20like%20to%20discuss%20a%20website%20project.`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-muted/60 px-4 py-2 text-xs font-semibold text-foreground hover:border-gold/50 hover:text-gold transition-colors"

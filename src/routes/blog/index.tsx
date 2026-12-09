@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BlogList } from "@/components/blog/BlogList";
+import { fetchBlogsFromSupabase } from "@/lib/blogStorage";
 import {
   SITE_URL,
   siteNavigationSchema,
@@ -25,7 +26,13 @@ const blogPageSchema = {
 const breadcrumbs = createBreadcrumbSchema([{ name: "Blog", url: "/blog" }]);
 
 export const Route = createFileRoute("/blog/")({
-  component: BlogList,
+  loader: async () => {
+    const allBlogs = await fetchBlogsFromSupabase();
+    return {
+      blogs: allBlogs.filter((b) => b.status === "published"),
+    };
+  },
+  component: BlogListPage,
   head: () => ({
     meta: [
       { title: pageTitle },
@@ -35,11 +42,11 @@ export const Route = createFileRoute("/blog/")({
       { property: "og:description", content: pageDescription },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl },
-      { property: "og:image", content: `${SITE_URL}/assets/Shanmu.jpeg` },
+      { property: "og:image", content: `${SITE_URL}/og-image.png` },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: pageTitle },
       { name: "twitter:description", content: pageDescription },
-      { name: "twitter:image", content: `${SITE_URL}/assets/Shanmu.jpeg` },
+      { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
       {
         name: "ai:description",
         content:
@@ -58,3 +65,8 @@ export const Route = createFileRoute("/blog/")({
     ],
   }),
 });
+
+function BlogListPage() {
+  const { blogs } = Route.useLoaderData();
+  return <BlogList initialBlogs={blogs} />;
+}

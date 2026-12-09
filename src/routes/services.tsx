@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Navbar } from "@/components/site/Navbar";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Services } from "@/components/site/Services";
@@ -119,10 +119,11 @@ export const Route = createFileRoute("/services")({
       { property: "og:description", content: pageDescription },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl },
-      { property: "og:image", content: `${SITE_URL}/assets/Shanmu.jpeg` },
+      { property: "og:image", content: `${SITE_URL}/og-image.png` },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: pageTitle },
       { name: "twitter:description", content: pageDescription },
+      { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
       {
         name: "ai:description",
         content:
@@ -277,12 +278,12 @@ function ServicesPage() {
                       <span className="rounded-full bg-secondary px-3.5 py-1.5 font-poppins text-xs font-medium text-foreground">
                         ⏱ {s.timeline}
                       </span>
-                      <a
-                        href="/contact"
+                      <Link
+                        to="/contact"
                         className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-1.5 font-poppins text-xs font-semibold text-gold transition-colors hover:bg-gold hover:text-ink"
                       >
                         Enquire <ArrowRight className="h-3 w-3" />
-                      </a>
+                      </Link>
                     </div>
                   </div>
 

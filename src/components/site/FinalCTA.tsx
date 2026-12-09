@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Reveal } from "./Reveal";
 
 export function FinalCTA() {
@@ -21,18 +22,18 @@ export function FinalCTA() {
             growth system, let's talk.
           </p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <a
-              href="#contact"
+            <Link
+              to="/contact"
               className="label-xs inline-flex items-center justify-center gap-3 bg-gold px-8 py-4 text-ink transition-opacity hover:opacity-90"
             >
               Start a Conversation <span aria-hidden="true">→</span>
-            </a>
-            <a
-              href="#work"
+            </Link>
+            <Link
+              to="/work"
               className="label-xs inline-flex items-center justify-center border border-cream/25 px-8 py-4 text-cream transition-colors hover:border-gold hover:text-gold"
             >
               View My Work
-            </a>
+            </Link>
           </div>
         </Reveal>
       </div>

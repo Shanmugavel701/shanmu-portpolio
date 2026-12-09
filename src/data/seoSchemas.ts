@@ -101,12 +101,12 @@ export const personSchema = {
   name: "Shanmugavel",
   alternateName: ["Shanmu", "Shanmugavel NKT"],
   url: SITE_URL,
-  email: "hello@velzx.com",
-  telephone: "+917010146105",
+  email: "shanmugavelnkt@gmail.com",
+  telephone: "+91 70101 46105",
   jobTitle: "Website Developer & Digital Growth Specialist",
   description:
     "Shanmu is a high-performance website developer and digital growth consultant based in Coimbatore, Tamil Nadu, India, building custom WordPress, business, and e-commerce websites for brands globally.",
-  image: `${SITE_URL}/assets/Shanmu.jpeg`,
+  image: `${SITE_URL}/og-image.png`,
   knowsAbout: [
     "Website Development",
     "WordPress Development",
@@ -149,13 +149,13 @@ export const professionalServiceSchema = {
   name: "Shanmu — Website Development & Digital Growth",
   url: SITE_URL,
   logo: `${SITE_URL}/favicon.png`,
-  image: `${SITE_URL}/assets/Shanmu.jpeg`,
+  image: `${SITE_URL}/og-image.png`,
   description:
     "Custom WordPress development, responsive business websites, e-commerce stores, speed optimization, and digital marketing services in Coimbatore, Tamil Nadu, India, serving clients across UAE, USA, and UK.",
   founder: { "@id": `${SITE_URL}/#person` },
   priceRange: "₹₹ - ₹₹₹",
-  telephone: "+917010146105",
-  email: "hello@velzx.com",
+  telephone: "+91 70101 46105",
+  email: "shanmugavelnkt@gmail.com",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Coimbatore",

@@ -23,28 +23,32 @@ import {
   Zap,
 } from "lucide-react";
 
-export function BlogList() {
-  const [blogs, setBlogs] = useState<BlogPost[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+export function BlogList({ initialBlogs = [] }: { initialBlogs?: BlogPost[] }) {
+  const [blogs, setBlogs] = useState<BlogPost[]>(initialBlogs);
+  const [isLoading, setIsLoading] = useState(initialBlogs.length === 0);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   useEffect(() => {
-    // Immediate render from cache
-    const all = getStoredBlogs();
-    setBlogs(all.filter((b) => b.status === "published"));
+    if (initialBlogs.length === 0) {
+      // Immediate render from cache if SSR had none
+      const all = getStoredBlogs().filter((b) => b.status === "published");
+      if (all.length > 0) {
+        setBlogs(all);
+      }
 
-    // Fetch authoritative dynamic updates from Supabase
-    fetchBlogsFromSupabase()
-      .then((remote) => {
-        if (Array.isArray(remote)) {
-          setBlogs(remote.filter((b) => b.status === "published"));
-        }
-        setIsLoading(false);
-      })
-      .catch(() => {
-        setIsLoading(false);
-      });
+      // Fetch authoritative dynamic updates from Supabase
+      fetchBlogsFromSupabase()
+        .then((remote) => {
+          if (Array.isArray(remote)) {
+            setBlogs(remote.filter((b) => b.status === "published"));
+          }
+          setIsLoading(false);
+        })
+        .catch(() => {
+          setIsLoading(false);
+        });
+    }
 
     // Real-time synchronization when admin deletes or modifies articles
     const handleSync = () => {
@@ -57,7 +61,7 @@ export function BlogList() {
       window.removeEventListener("shanmu_blogs_updated", handleSync);
       window.removeEventListener("storage", handleSync);
     };
-  }, []);
+  }, [initialBlogs.length]);
 
   const featuredPost = blogs.find((b) => b.featured) || blogs[0];
 
@@ -353,17 +357,17 @@ export function BlogList() {
                 Direct founder collaboration with Shanmugavel. Custom WordPress, modern web applications & local SEO growth systems.
               </p>
               <div className="pt-4 flex flex-wrap justify-center gap-4">
-                <a
-                  href="/#contact"
+                <Link
+                  to="/contact"
                   className="rounded-md bg-gold px-7 py-3 text-xs font-semibold tracking-wider uppercase text-ink shadow-lg transition-transform hover:scale-105"
                 >
                   Book Discovery Call
-                </a>
+                </Link>
                 <Link
-                  to="/admin/blog"
+                  to="/work"
                   className="rounded-md border border-white/20 bg-white/5 px-6 py-3 text-xs font-semibold tracking-wider text-cream hover:bg-white/10"
                 >
-                  Admin Blog Panel
+                  View Case Studies
                 </Link>
               </div>
             </div>

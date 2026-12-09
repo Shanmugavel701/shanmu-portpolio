@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { nav } from "@/data/site";
 import { siteNavigationSchema } from "@/data/seoSchemas";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [currentPath, setCurrentPath] = useState("");
+  const currentPath = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setCurrentPath(window.location.pathname);
-    }
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -98,17 +96,19 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       <div
+        aria-hidden={!open}
         className={`fixed inset-0 top-0 z-40 flex flex-col bg-deep px-6 pt-28 pb-12 transition-all duration-500 lg:hidden ${
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
         <nav className="flex flex-col gap-6" aria-label="Mobile">
           {nav.map((item) => {
-            const isActive = currentPath === item.href;
+            const isActive = currentPath === item.href || (item.href !== "/" && currentPath.startsWith(item.href));
             return (
               <a
                 key={item.href}
                 href={item.href}
+                tabIndex={open ? 0 : -1}
                 onClick={() => setOpen(false)}
                 className={`font-display text-4xl transition-colors ${
                   isActive ? "text-gold" : "text-cream hover:text-gold"
@@ -121,6 +121,7 @@ export function Navbar() {
         </nav>
         <a
           href="/contact"
+          tabIndex={open ? 0 : -1}
           onClick={() => setOpen(false)}
           className="label-xs mt-auto block bg-gold px-6 py-4 text-center text-ink font-semibold tracking-wider hover:bg-gold/90 transition-colors"
         >

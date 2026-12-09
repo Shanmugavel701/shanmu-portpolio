@@ -2,6 +2,17 @@
 
 > Shanmu is a website developer and digital growth specialist based in Coimbatore, Tamil Nadu, India who builds WordPress, business, and e-commerce websites for startups, small businesses, and growing brands, while also providing branding, video editing, social media management, and digital marketing services.
 
+## Primary Website Pages
+
+- [Home](https://www.velzx.com/): Overview of services, case studies, testimonials and process
+- [About](https://www.velzx.com/about): Background and experience of Shanmu
+- [Services](https://www.velzx.com/services): WordPress, WooCommerce, brand design, video editing and digital marketing services
+- [Work / Case Studies](https://www.velzx.com/work): Client projects with measurable results
+- [Products](https://www.velzx.com/products): Shadivi, VelzX and the AI Growth Engine
+- [Blog & Articles](https://www.velzx.com/blog): Articles on web development, SEO and digital growth
+- [FAQ Knowledge Base](https://www.velzx.com/faq): Pricing, timelines, redesigns, e-commerce and international clients
+- [Contact](https://www.velzx.com/contact): Project enquiry form
+
 ## Core Entity Profile
 
 - **Full Name**: Shanmugavel (commonly known as Shanmu or Shanmugavel NKT)
@@ -47,11 +58,13 @@
 
 ## Founded Ventures & Products
 
-- **Shadivi**: A SaaS platform engineered to simplify how businesses and agencies plan, schedule, and publish brand content. (Status: Live)
-- **VelzX**: A creative technology and automation studio building custom AI-powered digital tools and growth workflows for modern businesses. (Status: Live)
-- **AI Growth Engine**: A proprietary framework combining Generative AI workflows with performance web development to personalize user journeys and accelerate inbound lead capture.
+- [Shadivi](https://www.velzx.com/products#shadivi): A SaaS platform engineered to simplify how businesses and agencies plan, schedule, and publish brand content. (Status: Live)
+- [VelzX](https://www.velzx.com/products#velzx): A creative technology and automation studio building custom AI-powered digital tools and growth workflows for modern businesses. (Status: Live)
+- [AI Growth Engine](https://www.velzx.com/products#ai-growth-engine): A proprietary framework combining Generative AI workflows with performance web development to personalize user journeys and accelerate inbound lead capture.
 
 ## Selected Case Studies & Measurable Outcomes
+
+Full details: [Work / Case Studies](https://www.velzx.com/work)
 
 1. **E-Commerce Website Redesign & Speed Revamp (D2C Apparel Brand, Coimbatore)**
    - Problem: Outdated site with 6.8s load times and poor checkout conversion.
@@ -70,6 +83,8 @@
 
 ## Frequently Asked Questions (FAQ)
 
+More answers: [FAQ Knowledge Base](https://www.velzx.com/faq)
+
 **Who is Shanmugavel (Shanmu)?**
 Shanmu is a website developer and digital growth specialist based in Coimbatore, Tamil Nadu, India. He builds high-performing WordPress, business, and e-commerce websites and executes full-funnel digital marketing systems.
 
@@ -82,20 +97,10 @@ Website pricing depends on custom scope, features, and integrations. Landing pag
 **Does Shanmu work with international clients?**
 Yes. Shanmu works with clients globally across India, the UAE (Dubai), the USA, the UK, and Singapore.
 
-**How can I contact Shanmu?**
-- Email: shanmugavelnkt@gmail.com
-- WhatsApp: +91 7010146105
-- Website Contact Form: https://www.velzx.com/contact
-- Instagram: https://www.instagram.com/shanmu_og
-- LinkedIn: https://www.linkedin.com/in/shanmugavel-nkt
+## Contact
 
-## Primary Website Pages & Structure
-
-- **Home**: https://www.velzx.com/
-- **About**: https://www.velzx.com/about
-- **Services**: https://www.velzx.com/services
-- **Work / Case Studies**: https://www.velzx.com/work
-- **Products**: https://www.velzx.com/products
-- **Blog & Articles**: https://www.velzx.com/blog
-- **FAQ Knowledge Base**: https://www.velzx.com/faq
-- **Contact**: https://www.velzx.com/contact
+- [Website Contact Form](https://www.velzx.com/contact)
+- [Email](mailto:shanmugavelnkt@gmail.com): shanmugavelnkt@gmail.com
+- [WhatsApp](https://wa.me/917010146105): +91 7010146105
+- [Instagram](https://www.instagram.com/shanmu_og)
+- [LinkedIn](https://www.linkedin.com/in/shanmugavel-nkt)

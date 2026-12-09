@@ -35,7 +35,7 @@ export function Contact() {
     setStatus("sending");
 
     try {
-      if (!WEBHOOK_URL || WEBHOOK_URL.includes("YOUR_DEPLOYMENT_ID")) {
+      if (!WEBHOOK_URL || WEBHOOK_URL.toLowerCase().includes("your_deployment_id")) {
         // Dev fallback — log to console when the webhook is not configured yet
         console.log("📋 Lead (webhook not configured):", payload);
         await new Promise((r) => setTimeout(r, 800)); // simulate delay
@@ -81,17 +81,32 @@ export function Contact() {
               </a>
             </li>
             <li>
-              <a href={contact.instagram} className="label-xs text-foreground hover:text-gold">
+              <a
+                href={contact.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="label-xs text-foreground hover:text-gold"
+              >
                 Instagram
               </a>
             </li>
             <li>
-              <a href={contact.linkedin} className="label-xs text-foreground hover:text-gold">
+              <a
+                href={contact.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="label-xs text-foreground hover:text-gold"
+              >
                 LinkedIn
               </a>
             </li>
             <li>
-              <a href={contact.whatsapp} className="label-xs text-foreground hover:text-gold">
+              <a
+                href={contact.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="label-xs text-foreground hover:text-gold"
+              >
                 WhatsApp
               </a>
             </li>

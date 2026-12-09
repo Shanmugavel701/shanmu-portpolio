@@ -40,9 +40,9 @@ export function Hero() {
 
             {/* Heading */}
             <h1 className="font-display text-[clamp(2.1rem,4.2vw,3.7rem)] font-semibold leading-[1.12] tracking-tight text-foreground">
-              I Build High-Converting
+              Website Developer in Coimbatore
               <br />
-              <span className="text-primary font-bold">Websites &amp; Brands</span>
+              <span className="text-primary font-bold">Building Websites &amp; Brands</span>
               <br />
               That <em className="text-gold font-medium italic">Actually Scale.</em>
             </h1>

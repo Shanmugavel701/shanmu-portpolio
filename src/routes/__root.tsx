@@ -11,11 +11,6 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import {
-  personSchema,
-  professionalServiceSchema,
-  siteNavigationSchema,
-} from "../data/seoSchemas";
 
 function NotFoundComponent() {
   return (
@@ -65,12 +60,12 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           >
             Try again
           </button>
-          <a
-            href="/"
+          <Link
+            to="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             Go home
-          </a>
+          </Link>
         </div>
       </div>
     </div>
@@ -91,7 +86,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Shanmu is a website developer in Coimbatore, India. Custom WordPress, high-converting business websites, and digital growth systems that scale.",
       },
       { name: "author", content: "Shanmu" },
-      { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" },
       { name: "theme-color", content: "#0a0a0a" },
       { name: "rating", content: "general" },
       { name: "language", content: "English" },
@@ -146,23 +140,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "apple-touch-icon", href: "/favicon.png" },
-      { rel: "canonical", href: "https://www.velzx.com/" },
       { rel: "sitemap", type: "application/xml", href: "/sitemap.xml" },
     ],
     scripts: [
-      // ── Global JSON-LD Schema (SEO, GEO & AEO) ──────────────────
-      {
-        type: "application/ld+json",
-        children: JSON.stringify(personSchema),
-      },
-      {
-        type: "application/ld+json",
-        children: JSON.stringify(professionalServiceSchema),
-      },
-      {
-        type: "application/ld+json",
-        children: JSON.stringify(siteNavigationSchema),
-      },
       // ── Google Analytics (gtag.js) ────────────────────────────────
       {
         src: "https://www.googletagmanager.com/gtag/js?id=G-259KZLYPE1",

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { BlogPostDetail } from "@/components/blog/BlogPostDetail";
 import { getBlogBySlug, getBlogBySlugAsync } from "@/lib/blogStorage";
 import {
@@ -10,6 +10,9 @@ import {
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
     const post = await getBlogBySlugAsync(params.slug);
+    if (!post) {
+      throw notFound();
+    }
     return { post };
   },
   head: ({ loaderData, params }) => {
@@ -21,7 +24,7 @@ export const Route = createFileRoute("/blog/$slug")({
       post?.seoDescription ||
       post?.excerpt ||
       "The requested article is not available or has been removed.";
-    const coverImage = post?.coverImage || `${SITE_URL}/assets/Shanmu.jpeg`;
+    const coverImage = post?.coverImage || `${SITE_URL}/og-image.png`;
     const canonical = `${SITE_URL}/blog/${params.slug}`;
 
     const articleSchema = post
@@ -95,5 +98,6 @@ export const Route = createFileRoute("/blog/$slug")({
 
 function BlogPostDetailWrapper() {
   const { slug } = Route.useParams();
-  return <BlogPostDetail slug={slug} />;
+  const { post } = Route.useLoaderData();
+  return <BlogPostDetail slug={slug} initialPost={post} />;
 }

@@ -26,8 +26,11 @@ export const Route = createFileRoute("/privacy")({
       { property: "og:description", content: pageDescription },
       { property: "og:url", content: canonicalUrl },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: `${SITE_URL}/og-image.png` },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: pageTitle },
       { name: "twitter:description", content: pageDescription },
+      { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
     ],
     links: [{ rel: "canonical", href: canonicalUrl }],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(breadcrumbs) }],
@@ -39,14 +42,16 @@ function PrivacyPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
 
-      <PageHeader
-        label="Legal & Transparency"
-        title="Privacy Policy"
-        highlight="Your Data is Safe"
-        description="We treat your project ideas, contact details, and client data with the utmost confidentiality. Here is our straightforward, transparent commitment to data protection."
-      />
+      <main>
+        <PageHeader
+          breadcrumb="Privacy Policy"
+          badge="Legal & Transparency"
+          title="Privacy Policy"
+          highlightTitle="Your Data is Safe"
+          description="We treat your project ideas, contact details, and client data with the utmost confidentiality. Here is our straightforward, transparent commitment to data protection."
+        />
 
-      <section className="mx-auto max-w-4xl px-5 py-16 md:px-10 md:py-24 font-poppins">
+        <section className="mx-auto max-w-4xl px-5 py-16 md:px-10 md:py-24 font-poppins">
         <Reveal>
           <div className="rounded-2xl border border-border/80 bg-card p-6 md:p-10 shadow-sm space-y-10 leading-relaxed text-sm md:text-base text-muted-foreground">
             <div>
@@ -94,14 +99,15 @@ function PrivacyPage() {
               <p className="mt-3">
                 For any privacy questions or data deletion requests, contact us directly at:
                 <br />
-                <a href="mailto:hello@velzx.com" className="font-bold text-gold hover:underline">
-                  hello@velzx.com
+                <a href="mailto:shanmugavelnkt@gmail.com" className="font-bold text-gold hover:underline">
+                  shanmugavelnkt@gmail.com
                 </a>
               </p>
             </div>
           </div>
         </Reveal>
       </section>
+      </main>
 
       <FinalCTA />
       <Footer />

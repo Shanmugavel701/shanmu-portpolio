@@ -53,21 +53,44 @@ drop policy if exists "Allow authenticated admin delete" on public.blogs;
 drop policy if exists "Allow all read and write" on public.blogs;
 drop policy if exists "Allow full public and admin access" on public.blogs;
 
--- 5. Read Policy: Everyone (public visitors, normal users, Incognito mode) can read articles
+drop policy if exists "Allow authenticated read access" on public.blogs;
+
+-- 5. Read Policies: Public visitors can only read published articles; authenticated admins can read all
 create policy "Allow public read access" 
   on public.blogs 
   for select 
+  to anon
+  using (status = 'published');
+
+create policy "Allow authenticated read access"
+  on public.blogs
+  for select
+  to authenticated
   using (true);
 
--- 6. Write Policies: Allow insert, update, delete from the Admin Dashboard
-create policy "Allow full public and admin access"
-  on public.blogs 
-  for all 
+-- 6. Write Policies: Allow insert, update, delete only for authenticated admin users
+create policy "Allow authenticated admin insert"
+  on public.blogs
+  for insert
+  to authenticated
+  with check (true);
+
+create policy "Allow authenticated admin update"
+  on public.blogs
+  for update
+  to authenticated
   using (true)
   with check (true);
 
--- 7. Grant permissions to anon, authenticated, and service_role
-grant all on public.blogs to anon;
+create policy "Allow authenticated admin delete"
+  on public.blogs
+  for delete
+  to authenticated
+  using (true);
+
+-- 7. Grant permissions: read-only for anon, full access for authenticated and service_role
+revoke all on public.blogs from anon;
+grant select on public.blogs to anon;
 grant all on public.blogs to authenticated;
 grant all on public.blogs to service_role;
 

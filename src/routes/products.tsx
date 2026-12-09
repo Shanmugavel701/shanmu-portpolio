@@ -76,10 +76,11 @@ export const Route = createFileRoute("/products")({
       { property: "og:description", content: pageDescription },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl },
-      { property: "og:image", content: `${SITE_URL}/assets/Shanmu.jpeg` },
+      { property: "og:image", content: `${SITE_URL}/og-image.png` },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: pageTitle },
       { name: "twitter:description", content: pageDescription },
+      { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
       {
         name: "ai:description",
         content:

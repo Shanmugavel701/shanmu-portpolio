@@ -9,9 +9,9 @@ export const nav = [
 ];
 
 export const contact = {
-  email: "hello@velzx.com",
-  secondaryEmail: "shanmugavelnkt@gmail.com",
-  instagram: "https://www.instagram.com/shanmu_og?igsi=NG9sNWI4Zm8yOXNm",
+  email: "shanmugavelnkt@gmail.com",
+  phone: "+91 70101 46105",
+  instagram: "https://www.instagram.com/shanmu_og",
   linkedin: "https://www.linkedin.com/in/shanmugavel-nkt",
   whatsapp: "https://wa.me/917010146105",
   location: "Coimbatore, Tamil Nadu, India",
@@ -89,6 +89,7 @@ export const services = [
 
 export const caseStudies = [
   {
+    slug: "ecommerce-website-redesign-speed-revamp",
     title: "E-Commerce Website Redesign & Speed Revamp",
     category: "WordPress / WooCommerce",
     client: "D2C Fashion & Apparel Brand",
@@ -101,6 +102,7 @@ export const caseStudies = [
     ratio: "aspect-[7/5]",
   },
   {
+    slug: "saas-landing-page-interactive-web-app",
     title: "SaaS Landing Page & Interactive Web App",
     category: "Custom Web Application",
     client: "B2B Automation Studio",
@@ -113,6 +115,7 @@ export const caseStudies = [
     ratio: "aspect-[5/6]",
   },
   {
+    slug: "local-business-website-local-seo",
     title: "Local Business Website & Local SEO Domination",
     category: "Website Development & Local SEO",
     client: "Industrial Engineering Firm",
@@ -125,6 +128,7 @@ export const caseStudies = [
     ratio: "aspect-[5/6]",
   },
   {
+    slug: "founder-brand-identity-lead-engine",
     title: "Founder Brand Identity & Multi-Channel Lead Engine",
     category: "Brand Identity & Video Growth",
     client: "Consulting & Executive Advisory",
