@@ -41,7 +41,7 @@ const personSchema = {
   telephone: "+91 70101 46105",
   jobTitle: "Website Developer & Digital Growth Specialist",
   description,
-  image: `${SITE_URL}/og-image.png`,
+  image: `${SITE_URL}/og-image.jpg`,
   knowsAbout: [
     "Website Development",
     "WordPress Development",
@@ -80,7 +80,7 @@ const serviceSchema = {
   name: "Shanmu — Website Development & Digital Growth",
   url: SITE_URL,
   logo: `${SITE_URL}/favicon.png`,
-  image: `${SITE_URL}/og-image.png`,
+  image: `${SITE_URL}/og-image.jpg`,
   description:
     "Professional website development, custom WordPress solutions, e-commerce stores, brand design, and digital marketing services for businesses in Coimbatore, Chennai, Bangalore, Tamil Nadu, India, UAE, USA, and UK.",
   founder: { "@id": `${SITE_URL}/#person` },
@@ -213,11 +213,11 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_URL}/` },
-      { property: "og:image", content: `${SITE_URL}/og-image.png` },
+      { property: "og:image", content: `${SITE_URL}/og-image.jpg` },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
-      { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
+      { name: "twitter:image", content: `${SITE_URL}/og-image.jpg` },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/` }],
     scripts: [

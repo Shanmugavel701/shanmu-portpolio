@@ -106,7 +106,7 @@ export const personSchema = {
   jobTitle: "Website Developer & Digital Growth Specialist",
   description:
     "Shanmu is a high-performance website developer and digital growth consultant based in Coimbatore, Tamil Nadu, India, building custom WordPress, business, and e-commerce websites for brands globally.",
-  image: `${SITE_URL}/og-image.png`,
+  image: `${SITE_URL}/og-image.jpg`,
   knowsAbout: [
     "Website Development",
     "WordPress Development",
@@ -149,7 +149,7 @@ export const professionalServiceSchema = {
   name: "Shanmu — Website Development & Digital Growth",
   url: SITE_URL,
   logo: `${SITE_URL}/favicon.png`,
-  image: `${SITE_URL}/og-image.png`,
+  image: `${SITE_URL}/og-image.jpg`,
   description:
     "Custom WordPress development, responsive business websites, e-commerce stores, speed optimization, and digital marketing services in Coimbatore, Tamil Nadu, India, serving clients across UAE, USA, and UK.",
   founder: { "@id": `${SITE_URL}/#person` },

@@ -105,7 +105,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Custom WordPress, high-converting business websites, and digital growth systems by Shanmu in Coimbatore, India · Working Globally.",
       },
       { property: "og:url", content: "https://www.velzx.com/" },
-      { property: "og:image", content: "https://www.velzx.com/og-image.png" },
+      { property: "og:image", content: "https://www.velzx.com/og-image.jpg" },
+      { property: "og:image:type", content: "image/jpeg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "VelzX by Shanmu — Web Developer & Digital Growth" },
@@ -119,7 +120,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "twitter:description",
         content: "Custom WordPress, Business Websites, E-Commerce & Lead Generation. Based in Coimbatore, India · Working Globally.",
       },
-      { name: "twitter:image", content: "https://www.velzx.com/og-image.png" },
+      { name: "twitter:image", content: "https://www.velzx.com/og-image.jpg" },
       { name: "twitter:image:alt", content: "Shanmu — Website Developer & Digital Growth Specialist" },
 
       // ── GEO — AI / Generative Engine signals ─────────────────────

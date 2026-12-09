@@ -24,7 +24,7 @@ export const Route = createFileRoute("/blog/$slug")({
       post?.seoDescription ||
       post?.excerpt ||
       "The requested article is not available or has been removed.";
-    const coverImage = post?.coverImage || `${SITE_URL}/og-image.png`;
+    const coverImage = post?.coverImage || `${SITE_URL}/og-image.jpg`;
     const canonical = `${SITE_URL}/blog/${params.slug}`;
 
     const articleSchema = post
