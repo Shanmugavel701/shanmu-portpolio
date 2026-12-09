@@ -17,10 +17,13 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as WorkRouteImport } from './routes/work'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
+import { Route as ToolsIndexRouteImport } from './routes/tools/index'
+import { Route as ToolsSlugRouteImport } from './routes/tools/$slug'
+import { Route as WorkIndexRouteImport } from './routes/work/index'
+import { Route as WorkSlugRouteImport } from './routes/work/$slug'
 import { Route as AdminBlogIndexRouteImport } from './routes/admin/blog/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -63,11 +66,6 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WorkRoute = WorkRouteImport.update({
-  id: '/work',
-  path: '/work',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -81,6 +79,26 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsIndexRoute = ToolsIndexRouteImport.update({
+  id: '/tools/',
+  path: '/tools/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsSlugRoute = ToolsSlugRouteImport.update({
+  id: '/tools/$slug',
+  path: '/tools/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkIndexRoute = WorkIndexRouteImport.update({
+  id: '/work/',
+  path: '/work/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkSlugRoute = WorkSlugRouteImport.update({
+  id: '/work/$slug',
+  path: '/work/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminBlogIndexRoute = AdminBlogIndexRouteImport.update({
@@ -98,10 +116,13 @@ export interface FileRoutesByFullPath {
   '/products': typeof ProductsRoute
   '/services': typeof ServicesRoute
   '/terms': typeof TermsRoute
-  '/work': typeof WorkRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/tools/$slug': typeof ToolsSlugRoute
+  '/work/$slug': typeof WorkSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/tools/': typeof ToolsIndexRoute
+  '/work/': typeof WorkIndexRoute
   '/admin/blog/': typeof AdminBlogIndexRoute
 }
 export interface FileRoutesByTo {
@@ -113,10 +134,13 @@ export interface FileRoutesByTo {
   '/products': typeof ProductsRoute
   '/services': typeof ServicesRoute
   '/terms': typeof TermsRoute
-  '/work': typeof WorkRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/tools/$slug': typeof ToolsSlugRoute
+  '/work/$slug': typeof WorkSlugRoute
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
+  '/tools': typeof ToolsIndexRoute
+  '/work': typeof WorkIndexRoute
   '/admin/blog': typeof AdminBlogIndexRoute
 }
 export interface FileRoutesById {
@@ -129,10 +153,13 @@ export interface FileRoutesById {
   '/products': typeof ProductsRoute
   '/services': typeof ServicesRoute
   '/terms': typeof TermsRoute
-  '/work': typeof WorkRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/tools/$slug': typeof ToolsSlugRoute
+  '/work/$slug': typeof WorkSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/tools/': typeof ToolsIndexRoute
+  '/work/': typeof WorkIndexRoute
   '/admin/blog/': typeof AdminBlogIndexRoute
 }
 export interface FileRouteTypes {
@@ -146,10 +173,13 @@ export interface FileRouteTypes {
     | '/products'
     | '/services'
     | '/terms'
-    | '/work'
     | '/blog/$slug'
+    | '/tools/$slug'
+    | '/work/$slug'
     | '/admin/'
     | '/blog/'
+    | '/tools/'
+    | '/work/'
     | '/admin/blog/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -161,10 +191,13 @@ export interface FileRouteTypes {
     | '/products'
     | '/services'
     | '/terms'
-    | '/work'
     | '/blog/$slug'
+    | '/tools/$slug'
+    | '/work/$slug'
     | '/admin'
     | '/blog'
+    | '/tools'
+    | '/work'
     | '/admin/blog'
   id:
     | '__root__'
@@ -176,10 +209,13 @@ export interface FileRouteTypes {
     | '/products'
     | '/services'
     | '/terms'
-    | '/work'
     | '/blog/$slug'
+    | '/tools/$slug'
+    | '/work/$slug'
     | '/admin/'
     | '/blog/'
+    | '/tools/'
+    | '/work/'
     | '/admin/blog/'
   fileRoutesById: FileRoutesById
 }
@@ -192,10 +228,13 @@ export interface RootRouteChildren {
   ProductsRoute: typeof ProductsRoute
   ServicesRoute: typeof ServicesRoute
   TermsRoute: typeof TermsRoute
-  WorkRoute: typeof WorkRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  ToolsSlugRoute: typeof ToolsSlugRoute
+  WorkSlugRoute: typeof WorkSlugRoute
   AdminIndexRoute: typeof AdminIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  ToolsIndexRoute: typeof ToolsIndexRoute
+  WorkIndexRoute: typeof WorkIndexRoute
   AdminBlogIndexRoute: typeof AdminBlogIndexRoute
 }
 
@@ -257,13 +296,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/work': {
-      id: '/work'
-      path: '/work'
-      fullPath: '/work'
-      preLoaderRoute: typeof WorkRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/admin/': {
       id: '/admin/'
       path: '/admin'
@@ -285,6 +317,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/': {
+      id: '/tools/'
+      path: '/tools'
+      fullPath: '/tools/'
+      preLoaderRoute: typeof ToolsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/$slug': {
+      id: '/tools/$slug'
+      path: '/tools/$slug'
+      fullPath: '/tools/$slug'
+      preLoaderRoute: typeof ToolsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/work/': {
+      id: '/work/'
+      path: '/work'
+      fullPath: '/work/'
+      preLoaderRoute: typeof WorkIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/work/$slug': {
+      id: '/work/$slug'
+      path: '/work/$slug'
+      fullPath: '/work/$slug'
+      preLoaderRoute: typeof WorkSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/blog/': {
       id: '/admin/blog/'
       path: '/admin/blog'
@@ -304,10 +364,13 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsRoute: ProductsRoute,
   ServicesRoute: ServicesRoute,
   TermsRoute: TermsRoute,
-  WorkRoute: WorkRoute,
   BlogSlugRoute: BlogSlugRoute,
+  ToolsSlugRoute: ToolsSlugRoute,
+  WorkSlugRoute: WorkSlugRoute,
   AdminIndexRoute: AdminIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
+  ToolsIndexRoute: ToolsIndexRoute,
+  WorkIndexRoute: WorkIndexRoute,
   AdminBlogIndexRoute: AdminBlogIndexRoute,
 }
 export const routeTree = rootRouteImport

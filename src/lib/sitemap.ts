@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/data/seoSchemas";
 import { caseStudies } from "@/data/site";
+import { TOOLS_CATALOG } from "@/data/toolsCatalog";
 import { fetchBlogsFromSupabase } from "@/lib/blogStorage";
 
 interface SitemapEntry {
@@ -16,6 +17,7 @@ const STATIC_ENTRIES: SitemapEntry[] = [
   { loc: `${SITE_URL}/services`, lastmod: TODAY_ISO, changefreq: "weekly", priority: "0.9" },
   { loc: `${SITE_URL}/work`, lastmod: TODAY_ISO, changefreq: "monthly", priority: "0.9" },
   { loc: `${SITE_URL}/products`, lastmod: TODAY_ISO, changefreq: "monthly", priority: "0.85" },
+  { loc: `${SITE_URL}/tools`, lastmod: TODAY_ISO, changefreq: "weekly", priority: "0.9" },
   { loc: `${SITE_URL}/blog`, lastmod: TODAY_ISO, changefreq: "daily", priority: "0.85" },
   { loc: `${SITE_URL}/about`, lastmod: TODAY_ISO, changefreq: "monthly", priority: "0.8" },
   { loc: `${SITE_URL}/faq`, lastmod: TODAY_ISO, changefreq: "monthly", priority: "0.8" },
@@ -52,6 +54,12 @@ export async function buildSitemapXml(): Promise<string> {
       lastmod: TODAY_ISO,
       changefreq: "monthly" as const,
       priority: "0.8",
+    })),
+    ...TOOLS_CATALOG.map((tool) => ({
+      loc: `${SITE_URL}/tools/${tool.slug}`,
+      lastmod: TODAY_ISO,
+      changefreq: "monthly" as const,
+      priority: "0.75",
     })),
   ];
 
