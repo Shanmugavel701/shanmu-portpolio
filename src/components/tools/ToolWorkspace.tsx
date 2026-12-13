@@ -154,7 +154,7 @@ export function ToolWorkspace({ slug }: { slug: string }) {
     );
   }
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 sm:p-8 shadow-sm print:border-0 print:shadow-none print:p-0 print:bg-white">
+    <div className="min-w-0 w-full overflow-x-hidden rounded-2xl border border-border bg-card p-4 sm:p-8 shadow-sm print:border-0 print:shadow-none print:p-0 print:bg-white">
       <Engine />
     </div>
   );
