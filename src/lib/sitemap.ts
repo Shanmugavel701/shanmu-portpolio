@@ -1,7 +1,7 @@
 import { SITE_URL } from "@/data/seoSchemas";
 import { caseStudies } from "@/data/site";
 import { TOOLS_CATALOG } from "@/data/toolsCatalog";
-import { fetchBlogsFromSupabase } from "@/lib/blogStorage";
+import { fetchBlogsFromSupabase, isPostPubliclyLive } from "@/lib/blogStorage";
 
 interface SitemapEntry {
   loc: string;
@@ -65,7 +65,7 @@ export async function buildSitemapXml(): Promise<string> {
 
   try {
     const posts = await fetchBlogsFromSupabase();
-    const published = posts.filter((p) => p.status === "published" && p.slug);
+    const published = posts.filter((p) => isPostPubliclyLive(p) && p.slug);
     for (const post of published) {
       const lastmod = (post.publishedAt || TODAY_ISO).slice(0, 10);
       entries.push({

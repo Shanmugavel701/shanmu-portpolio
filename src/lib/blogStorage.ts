@@ -16,7 +16,7 @@ export interface BlogPost {
   };
   publishedAt: string;
   readTime: string;
-  status: "published" | "draft";
+  status: "published" | "scheduled" | "draft";
   views: number;
   featured: boolean;
   seoTitle: string;
@@ -89,6 +89,91 @@ export function isBlogDeleted(idOrSlug: string): boolean {
 }
 
 /**
+ * Parses a publishedAt string into epoch milliseconds.
+ * Supports ISO timestamps (e.g. "2026-12-13T14:30:00.000Z") and YYYY-MM-DD dates.
+ */
+export function getPublishTimestamp(publishedAt: string): number {
+  if (!publishedAt) return 0;
+  // Date-only strings like "2026-12-15" should evaluate cleanly
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(publishedAt.trim())
+    ? `${publishedAt.trim()}T00:00:00`
+    : publishedAt;
+  const ms = Date.parse(normalized);
+  return Number.isNaN(ms) ? 0 : ms;
+}
+
+/**
+ * Returns true if the article should be publicly visible right now.
+ * - "published": always live (unless tombstoned/deleted)
+ * - "scheduled": automatically goes live once current time >= scheduled publishedAt
+ * - "draft": never visible publicly
+ */
+export function isPostPubliclyLive(post: BlogPost, nowMs = Date.now()): boolean {
+  if (!post || isBlogDeleted(post.id) || isBlogDeleted(post.slug)) return false;
+  if (post.status === "published") return true;
+  if (post.status === "scheduled") {
+    const targetMs = getPublishTimestamp(post.publishedAt);
+    return targetMs > 0 && nowMs >= targetMs;
+  }
+  return false;
+}
+
+/**
+ * Converts a stored ISO or YYYY-MM-DD string into local `YYYY-MM-DDTHH:mm` for <input type="datetime-local">
+ */
+export function toLocalDateTimeInputValue(value: string): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  let date: Date;
+  if (!value) {
+    date = new Date();
+  } else if (/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+    return `${value.trim()}T09:00`;
+  } else {
+    date = new Date(value);
+    if (Number.isNaN(date.getTime())) date = new Date();
+  }
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
+    date.getHours()
+  )}:${pad(date.getMinutes())}`;
+}
+
+/**
+ * Converts a local `YYYY-MM-DDTHH:mm` input string to an ISO UTC timestamp string
+ */
+export function fromLocalDateTimeInputValue(localVal: string): string {
+  if (!localVal) return new Date().toISOString();
+  const dt = new Date(localVal);
+  if (Number.isNaN(dt.getTime())) return new Date().toISOString();
+  return dt.toISOString();
+}
+
+/**
+ * Formats stored publishedAt nicely for cards, headers, and admin tables
+ */
+export function formatPublishDateTime(value: string): string {
+  if (!value) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+    const dt = new Date(`${value.trim()}T00:00:00`);
+    if (Number.isNaN(dt.getTime())) return value;
+    return dt.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  }
+  const dt = new Date(value);
+  if (Number.isNaN(dt.getTime())) return value;
+  return dt.toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+/**
  * Maps Supabase DB row to BlogPost object
  */
 export function mapRowToBlogPost(row: any): BlogPost {
@@ -111,7 +196,12 @@ export function mapRowToBlogPost(row: any): BlogPost {
           },
     publishedAt: row.published_at || new Date().toISOString().slice(0, 10),
     readTime: row.read_time || "5 min read",
-    status: row.status === "draft" ? "draft" : "published",
+    status:
+      row.status === "draft"
+        ? "draft"
+        : row.status === "scheduled"
+        ? "scheduled"
+        : "published",
     views: Number(row.views) || 0,
     featured: Boolean(row.featured),
     seoTitle: row.seo_title || row.title || "",
@@ -245,14 +335,18 @@ export async function fetchBlogsFromSupabase(): Promise<BlogPost[]> {
         .map(mapRowToBlogPost)
         .filter((b) => !deleted.has(b.id) && !deleted.has(b.slug));
 
-      // Preserve any local uncommitted drafts created by admin that are not yet synced and not deleted
+      // Preserve any local uncommitted drafts or scheduled posts not yet synced and not deleted
       const localBlogs = getStoredBlogs();
       const remoteIds = new Set(remoteBlogs.map((b) => b.id));
-      const localDrafts = localBlogs.filter(
-        (b) => b.status === "draft" && !remoteIds.has(b.id) && !deleted.has(b.id) && !deleted.has(b.slug)
+      const localUncommitted = localBlogs.filter(
+        (b) =>
+          (b.status === "draft" || b.status === "scheduled") &&
+          !remoteIds.has(b.id) &&
+          !deleted.has(b.id) &&
+          !deleted.has(b.slug)
       );
 
-      const combined = [...remoteBlogs, ...localDrafts];
+      const combined = [...remoteBlogs, ...localUncommitted];
       saveStoredBlogs(combined);
       return combined;
     }
@@ -283,14 +377,14 @@ export async function getBlogBySlugAsync(slug: string): Promise<BlogPost | null>
   if (isBlogDeleted(slug)) return null;
 
   const cached = getBlogBySlug(slug);
-  if (cached && cached.status === "published") return cached;
+  if (cached && isPostPubliclyLive(cached)) return cached;
 
   try {
     const { data: bySlug, error: slugError } = await supabase
       .from("blogs")
       .select("*")
       .eq("slug", slug)
-      .eq("status", "published")
+      .in("status", ["published", "scheduled"])
       .maybeSingle();
 
     let row = !slugError ? bySlug : null;
@@ -300,7 +394,7 @@ export async function getBlogBySlugAsync(slug: string): Promise<BlogPost | null>
         .from("blogs")
         .select("*")
         .eq("id", slug)
-        .eq("status", "published")
+        .in("status", ["published", "scheduled"])
         .maybeSingle();
 
       if (!idError) {
@@ -310,7 +404,7 @@ export async function getBlogBySlugAsync(slug: string): Promise<BlogPost | null>
 
     if (!row) return null;
     const post = mapRowToBlogPost(row);
-    if (isBlogDeleted(post.id) || isBlogDeleted(post.slug)) return null;
+    if (!isPostPubliclyLive(post)) return null;
     return post;
   } catch {
     return null;
@@ -486,7 +580,47 @@ export async function deleteBlogPost(id: string): Promise<boolean> {
 }
 
 /**
- * Toggles status (published / draft) dynamically in Supabase and cache
+ * Promotes any due scheduled blog posts whose scheduled timestamp has arrived
+ * to "published" in both local cache and Supabase.
+ */
+export async function publishDueScheduledBlogs(sourceBlogs?: BlogPost[]): Promise<BlogPost[]> {
+  const blogs = sourceBlogs ? [...sourceBlogs] : getStoredBlogs();
+  const now = Date.now();
+  const promotedIds: string[] = [];
+
+  const updated = blogs.map((b) => {
+    if (b.status === "scheduled" && getPublishTimestamp(b.publishedAt) > 0 && now >= getPublishTimestamp(b.publishedAt)) {
+      promotedIds.push(b.id);
+      return { ...b, status: "published" as const };
+    }
+    return b;
+  });
+
+  if (promotedIds.length > 0) {
+    saveStoredBlogs(updated);
+    try {
+      await supabase
+        .from("blogs")
+        .update({ status: "published", updated_at: new Date().toISOString() })
+        .in("id", promotedIds);
+    } catch (err) {
+      console.warn("Could not auto-promote scheduled posts on Supabase:", err);
+    }
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("shanmu_blogs_updated", {
+          detail: { action: "autoPublishScheduled", ids: promotedIds },
+        })
+      );
+    }
+  }
+
+  return updated;
+}
+
+/**
+ * Toggles status (published / draft; scheduled promotes to published immediately) dynamically in Supabase and cache
  */
 export async function toggleBlogPublishStatus(id: string): Promise<BlogPost | undefined> {
   const blogs = getStoredBlogs();

@@ -5,6 +5,8 @@ import {
   BLOG_CATEGORIES,
   getStoredBlogs,
   fetchBlogsFromSupabase,
+  isPostPubliclyLive,
+  formatPublishDateTime,
 } from "@/lib/blogStorage";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -32,7 +34,7 @@ export function BlogList({ initialBlogs = [] }: { initialBlogs?: BlogPost[] }) {
   useEffect(() => {
     if (initialBlogs.length === 0) {
       // Immediate render from cache if SSR had none
-      const all = getStoredBlogs().filter((b) => b.status === "published");
+      const all = getStoredBlogs().filter((b) => isPostPubliclyLive(b));
       if (all.length > 0) {
         setBlogs(all);
       }
@@ -41,7 +43,7 @@ export function BlogList({ initialBlogs = [] }: { initialBlogs?: BlogPost[] }) {
       fetchBlogsFromSupabase()
         .then((remote) => {
           if (Array.isArray(remote)) {
-            setBlogs(remote.filter((b) => b.status === "published"));
+            setBlogs(remote.filter((b) => isPostPubliclyLive(b)));
           }
           setIsLoading(false);
         })
@@ -50,14 +52,16 @@ export function BlogList({ initialBlogs = [] }: { initialBlogs?: BlogPost[] }) {
         });
     }
 
-    // Real-time synchronization when admin deletes or modifies articles
+    // Real-time synchronization when admin deletes or modifies articles, or when a scheduled time arrives
     const handleSync = () => {
       const updated = getStoredBlogs();
-      setBlogs(updated.filter((b) => b.status === "published"));
+      setBlogs(updated.filter((b) => isPostPubliclyLive(b)));
     };
+    const timer = window.setInterval(handleSync, 15000);
     window.addEventListener("shanmu_blogs_updated", handleSync);
     window.addEventListener("storage", handleSync);
     return () => {
+      window.clearInterval(timer);
       window.removeEventListener("shanmu_blogs_updated", handleSync);
       window.removeEventListener("storage", handleSync);
     };
@@ -166,7 +170,7 @@ export function BlogList({ initialBlogs = [] }: { initialBlogs?: BlogPost[] }) {
                           {featuredPost.author.name}
                         </div>
                         <div className="text-[11px] text-cream/50 flex items-center gap-2">
-                          <span>{featuredPost.publishedAt}</span>
+                          <span>{formatPublishDateTime(featuredPost.publishedAt)}</span>
                           <span>•</span>
                           <span>{featuredPost.readTime}</span>
                         </div>
@@ -296,7 +300,7 @@ export function BlogList({ initialBlogs = [] }: { initialBlogs?: BlogPost[] }) {
                     <div className="space-y-3">
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Calendar className="h-3.5 w-3.5 text-gold/80" />
-                        <span>{post.publishedAt}</span>
+                        <span>{formatPublishDateTime(post.publishedAt)}</span>
                         <span>•</span>
                         <Clock className="h-3.5 w-3.5 text-gold/80" />
                         <span>{post.readTime}</span>

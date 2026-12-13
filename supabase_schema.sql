@@ -55,12 +55,12 @@ drop policy if exists "Allow full public and admin access" on public.blogs;
 
 drop policy if exists "Allow authenticated read access" on public.blogs;
 
--- 5. Read Policies: Public visitors can only read published articles; authenticated admins can read all
+-- 5. Read Policies: Public visitors can read published or scheduled articles (client/SSR filters future schedules); authenticated admins can read all
 create policy "Allow public read access" 
   on public.blogs 
   for select 
   to anon
-  using (status = 'published');
+  using (status in ('published', 'scheduled'));
 
 create policy "Allow authenticated read access"
   on public.blogs

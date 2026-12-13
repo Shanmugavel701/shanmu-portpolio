@@ -11,6 +11,11 @@ import {
   toggleBlogFeatured,
   syncLocalBlogsToSupabase,
   checkSupabaseConnection,
+  publishDueScheduledBlogs,
+  getPublishTimestamp,
+  formatPublishDateTime,
+  toLocalDateTimeInputValue,
+  fromLocalDateTimeInputValue,
 } from "@/lib/blogStorage";
 import { isAdminAuthenticated, adminLogout } from "@/lib/adminAuth";
 import { AdminLogin } from "@/components/blog/AdminLogin";
@@ -81,7 +86,7 @@ export function BlogAdminDashboard() {
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "scheduled" | "draft">("all");
   const [notification, setNotification] = useState<string | null>(null);
 
   // Cloud Database Status
@@ -130,12 +135,19 @@ export function BlogAdminDashboard() {
     setBlogs(getStoredBlogs());
     verifyDatabase();
 
-    // Dynamically fetch from Supabase
-    fetchBlogsFromSupabase().then((remoteBlogs) => {
+    // Dynamically fetch from Supabase and auto-promote any due scheduled posts
+    fetchBlogsFromSupabase().then(async (remoteBlogs) => {
       if (Array.isArray(remoteBlogs)) {
-        setBlogs(remoteBlogs);
+        const promoted = await publishDueScheduledBlogs(remoteBlogs);
+        setBlogs(promoted);
       }
     });
+
+    // Check every 30s if any scheduled post has reached its publish time
+    const scheduleTicker = window.setInterval(async () => {
+      const updated = await publishDueScheduledBlogs();
+      setBlogs(updated);
+    }, 30000);
 
     // Cross-tab and real-time synchronization listener
     const handleSync = () => {
@@ -144,6 +156,7 @@ export function BlogAdminDashboard() {
     window.addEventListener("shanmu_blogs_updated", handleSync);
     window.addEventListener("storage", handleSync);
     return () => {
+      window.clearInterval(scheduleTicker);
       window.removeEventListener("shanmu_blogs_updated", handleSync);
       window.removeEventListener("storage", handleSync);
     };
@@ -158,7 +171,8 @@ export function BlogAdminDashboard() {
     setBlogs(getStoredBlogs());
     const remote = await fetchBlogsFromSupabase();
     if (Array.isArray(remote)) {
-      setBlogs(remote);
+      const promoted = await publishDueScheduledBlogs(remote);
+      setBlogs(promoted);
     }
   };
 
@@ -197,11 +211,12 @@ export function BlogAdminDashboard() {
   // Metrics
   const totalPosts = blogs.length;
   const publishedCount = blogs.filter((b) => b.status === "published").length;
+  const scheduledCount = blogs.filter((b) => b.status === "scheduled").length;
   const draftCount = blogs.filter((b) => b.status === "draft").length;
   const totalViews = blogs.reduce((acc, curr) => acc + (curr.views || 0), 0);
 
   const handleOpenNewPost = () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const nowIso = new Date().toISOString();
     const defaultCover = COVER_PRESETS[0]?.url ?? "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=80";
 
     setEditingPost({
@@ -218,7 +233,7 @@ export function BlogAdminDashboard() {
         role: "Website Developer & Growth Specialist",
         avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
       },
-      publishedAt: today,
+      publishedAt: nowIso,
       readTime: "5 min read",
       status: "published",
       views: 0,
@@ -305,7 +320,15 @@ grant all on public.blogs to service_role;`;
     setIsEditorOpen(false);
 
     if (res.syncedToCloud) {
-      showToast(`✅ "${res.post.title.slice(0, 25)}..." published live! Visible to all users & Incognito.`);
+      if (res.post.status === "scheduled") {
+        showToast(
+          `🕒 "${res.post.title.slice(0, 25)}..." scheduled for ${formatPublishDateTime(res.post.publishedAt)}!`
+        );
+      } else if (res.post.status === "draft") {
+        showToast(`📝 "${res.post.title.slice(0, 25)}..." saved as draft.`);
+      } else {
+        showToast(`✅ "${res.post.title.slice(0, 25)}..." published live! Visible to all users & Incognito.`);
+      }
     } else {
       showToast(`⚠️ Saved locally: Cloud database table is missing. Click "View 1-Minute SQL Fix" to activate.`);
     }
@@ -563,7 +586,7 @@ grant all on public.blogs to service_role;`;
                             {post.title}
                           </h4>
                           <p className="text-[11px] text-slate-400 mt-0.5">
-                            {post.category} • {post.publishedAt}
+                            {post.category} • {formatPublishDateTime(post.publishedAt)}
                           </p>
                         </div>
                       </div>
@@ -659,7 +682,7 @@ grant all on public.blogs to service_role;`;
               )}
 
               {/* Quick Stat Pill Bar */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div className="rounded-xl border border-slate-200 bg-white p-4">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Posts</span>
                   <div className="text-2xl font-bold font-display text-slate-900 mt-1">{totalPosts}</div>
@@ -669,10 +692,14 @@ grant all on public.blogs to service_role;`;
                   <div className="text-2xl font-bold font-display text-emerald-600 mt-1">{publishedCount}</div>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Scheduled</span>
+                  <div className="text-2xl font-bold font-display text-indigo-600 mt-1">{scheduledCount}</div>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600">Drafts</span>
                   <div className="text-2xl font-bold font-display text-amber-600 mt-1">{draftCount}</div>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <div className="rounded-xl border border-slate-200 bg-white p-4 col-span-2 sm:col-span-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Reads</span>
                   <div className="text-2xl font-bold font-display text-slate-900 mt-1">{totalViews.toLocaleString()}</div>
                 </div>
@@ -724,6 +751,17 @@ grant all on public.blogs to service_role;`;
                       }`}
                     >
                       Published ({publishedCount})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStatusFilter("scheduled")}
+                      className={`rounded-lg px-3 py-1.5 font-semibold transition-all cursor-pointer ${
+                        statusFilter === "scheduled"
+                          ? "bg-white text-indigo-700 shadow-sm"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      Scheduled ({scheduledCount})
                     </button>
                     <button
                       type="button"
@@ -841,24 +879,45 @@ grant all on public.blogs to service_role;`;
                               <button
                                 type="button"
                                 onClick={() => handleToggleStatus(post.id)}
-                                title="Click to toggle status"
+                                title={
+                                  post.status === "scheduled"
+                                    ? "Click to publish immediately"
+                                    : "Click to toggle status"
+                                }
                                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold cursor-pointer transition-all hover:scale-105 ${
                                   post.status === "published"
                                     ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                    : post.status === "scheduled"
+                                    ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
                                     : "bg-amber-50 text-amber-700 border border-amber-200"
                                 }`}
                               >
                                 <span
                                   className={`h-1.5 w-1.5 rounded-full ${
-                                    post.status === "published" ? "bg-emerald-500" : "bg-amber-500"
+                                    post.status === "published"
+                                      ? "bg-emerald-500"
+                                      : post.status === "scheduled"
+                                      ? "bg-indigo-500 animate-pulse"
+                                      : "bg-amber-500"
                                   }`}
                                 />
-                                {post.status === "published" ? "Published" : "Draft"}
+                                {post.status === "published"
+                                  ? "Published"
+                                  : post.status === "scheduled"
+                                  ? "Scheduled"
+                                  : "Draft"}
                               </button>
                             </td>
 
                             <td className="px-6 py-4 whitespace-nowrap text-slate-500">
-                              {post.publishedAt}
+                              <div className="flex flex-col">
+                                <span>{formatPublishDateTime(post.publishedAt)}</span>
+                                {post.status === "scheduled" && (
+                                  <span className="text-[10px] font-semibold text-indigo-600">
+                                    Auto-publishes on schedule
+                                  </span>
+                                )}
+                              </div>
                             </td>
 
                             <td className="px-6 py-4 whitespace-nowrap font-medium text-slate-700">
@@ -1077,10 +1136,16 @@ grant all on public.blogs to service_role;`;
                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                     editingPost.status === "published"
                       ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      : editingPost.status === "scheduled"
+                      ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
                       : "bg-amber-50 text-amber-700 border border-amber-200"
                   }`}
                 >
-                  {editingPost.status === "published" ? "Published" : "Draft"}
+                  {editingPost.status === "published"
+                    ? "Published"
+                    : editingPost.status === "scheduled"
+                    ? "Scheduled"
+                    : "Draft"}
                 </span>
 
                 {/* Live SEO Score Pill */}
@@ -1171,9 +1236,20 @@ grant all on public.blogs to service_role;`;
               <button
                 type="button"
                 onClick={handleSavePost}
-                className="rounded-xl bg-slate-900 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-slate-900/10 hover:bg-slate-800 transition-all cursor-pointer"
+                className={`inline-flex items-center gap-1.5 rounded-xl px-5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-all cursor-pointer ${
+                  editingPost.status === "scheduled"
+                    ? "bg-indigo-700 hover:bg-indigo-800 shadow-indigo-900/10"
+                    : "bg-slate-900 hover:bg-slate-800 shadow-slate-900/10"
+                }`}
               >
-                Publish Post
+                {editingPost.status === "scheduled" && <Calendar className="h-3.5 w-3.5" />}
+                <span>
+                  {editingPost.status === "scheduled"
+                    ? "Schedule Post"
+                    : editingPost.status === "draft"
+                    ? "Save Draft"
+                    : "Publish Post"}
+                </span>
               </button>
             </div>
           </header>
@@ -1327,25 +1403,118 @@ grant all on public.blogs to service_role;`;
 
                     <div>
                       <label className="block text-xs font-bold uppercase text-slate-700 mb-1.5">
-                        Status
+                        Publish Mode / Status
                       </label>
                       <select
                         value={editingPost.status}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const nextStatus = e.target.value as "published" | "scheduled" | "draft";
+                          let nextPublishedAt = editingPost.publishedAt;
+                          // If switching to schedule and existing date is in the past/date-only, default to +1 hour
+                          if (
+                            nextStatus === "scheduled" &&
+                            getPublishTimestamp(nextPublishedAt) <= Date.now()
+                          ) {
+                            nextPublishedAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+                          }
                           setEditingPost({
                             ...editingPost,
-                            status: e.target.value as "published" | "draft",
-                          })
-                        }
+                            status: nextStatus,
+                            publishedAt: nextPublishedAt,
+                          });
+                        }}
                         className={`w-full rounded-xl border p-2.5 text-xs font-bold focus:outline-none cursor-pointer ${
                           editingPost.status === "published"
                             ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                            : editingPost.status === "scheduled"
+                            ? "border-indigo-300 bg-indigo-50 text-indigo-800"
                             : "border-amber-300 bg-amber-50 text-amber-800"
                         }`}
                       >
-                        <option value="published">Live Published</option>
+                        <option value="published">Live Published (Immediate)</option>
+                        <option value="scheduled">Schedule for Date &amp; Time</option>
                         <option value="draft">Hidden Draft</option>
                       </select>
+                    </div>
+
+                    {/* Publish / Schedule Date & Time Picker */}
+                    <div
+                      className={`rounded-xl border p-3.5 space-y-2.5 ${
+                        editingPost.status === "scheduled"
+                          ? "border-indigo-200 bg-indigo-50/70"
+                          : "border-slate-200/80 bg-slate-50/70"
+                      }`}
+                    >
+                      <label className="flex items-center justify-between text-[11px] font-bold uppercase text-slate-700">
+                        <span className="flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5 text-indigo-600" />
+                          {editingPost.status === "scheduled" ? "Schedule Publish Date & Time" : "Publish Date & Time"}
+                        </span>
+                      </label>
+                      <input
+                        type="datetime-local"
+                        value={toLocalDateTimeInputValue(editingPost.publishedAt)}
+                        onChange={(e) => {
+                          if (!e.target.value) return;
+                          setEditingPost({
+                            ...editingPost,
+                            publishedAt: fromLocalDateTimeInputValue(e.target.value),
+                          });
+                        }}
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:border-indigo-600 focus:outline-none"
+                      />
+
+                      {editingPost.status === "scheduled" && (
+                        <>
+                          {/* Quick Schedule Presets */}
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {[
+                              {
+                                label: "+1 Hour",
+                                getIso: () => new Date(Date.now() + 3600000).toISOString(),
+                              },
+                              {
+                                label: "Tomorrow 9 AM",
+                                getIso: () => {
+                                  const d = new Date();
+                                  d.setDate(d.getDate() + 1);
+                                  d.setHours(9, 0, 0, 0);
+                                  return d.toISOString();
+                                },
+                              },
+                              {
+                                label: "Next Week",
+                                getIso: () => {
+                                  const d = new Date();
+                                  d.setDate(d.getDate() + 7);
+                                  d.setHours(9, 0, 0, 0);
+                                  return d.toISOString();
+                                },
+                              },
+                            ].map((preset) => (
+                              <button
+                                key={preset.label}
+                                type="button"
+                                onClick={() =>
+                                  setEditingPost({
+                                    ...editingPost,
+                                    publishedAt: preset.getIso(),
+                                  })
+                                }
+                                className="rounded-md border border-indigo-200 bg-white px-2 py-1 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+                              >
+                                {preset.label}
+                              </button>
+                            ))}
+                          </div>
+
+                          <p className="text-[11px] font-medium text-indigo-800 leading-snug">
+                            {getPublishTimestamp(editingPost.publishedAt) > Date.now()
+                              ? `🕒 Will automatically publish on ${formatPublishDateTime(editingPost.publishedAt)}.`
+                              : "⚡ Selected time is now/past — will go live immediately upon saving."}
+                          </p>
+                        </>
+                      )}
                     </div>
 
                     <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3.5 border border-slate-200/60">
@@ -1755,7 +1924,7 @@ grant all on public.blogs to service_role;`;
                   <div className="flex items-center gap-3 pt-3 text-xs text-slate-400 border-t border-slate-100">
                     <span>By Shanmugavel</span>
                     <span>•</span>
-                    <span>{editingPost.publishedAt}</span>
+                    <span>{formatPublishDateTime(editingPost.publishedAt)}</span>
                     <span>•</span>
                     <span>5 min read</span>
                   </div>

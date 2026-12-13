@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BlogList } from "@/components/blog/BlogList";
-import { fetchBlogsFromSupabase } from "@/lib/blogStorage";
+import { fetchBlogsFromSupabase, isPostPubliclyLive } from "@/lib/blogStorage";
 import {
   SITE_URL,
   siteNavigationSchema,
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/blog/")({
   loader: async () => {
     const allBlogs = await fetchBlogsFromSupabase();
     return {
-      blogs: allBlogs.filter((b) => b.status === "published"),
+      blogs: allBlogs.filter((b) => isPostPubliclyLive(b)),
     };
   },
   component: BlogListPage,

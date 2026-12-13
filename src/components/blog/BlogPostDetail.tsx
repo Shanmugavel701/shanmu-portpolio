@@ -8,6 +8,8 @@ import {
   incrementBlogViews,
   fetchBlogsFromSupabase,
   isBlogDeleted,
+  isPostPubliclyLive,
+  formatPublishDateTime,
 } from "@/lib/blogStorage";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -62,9 +64,7 @@ export function BlogPostDetail({ slug, initialPost = null }: BlogPostDetailProps
           (b) =>
             b.id !== currentId &&
             b.slug !== currentSlug &&
-            b.status === "published" &&
-            !isBlogDeleted(b.id) &&
-            !isBlogDeleted(b.slug)
+            isPostPubliclyLive(b)
         );
         setRelatedPosts(other.slice(0, 4));
       });
@@ -86,9 +86,7 @@ export function BlogPostDetail({ slug, initialPost = null }: BlogPostDetailProps
         (b) =>
           b.id !== article.id &&
           b.slug !== article.slug &&
-          b.status === "published" &&
-          !isBlogDeleted(b.id) &&
-          !isBlogDeleted(b.slug)
+          isPostPubliclyLive(b)
       );
       setRelatedPosts(localOther.slice(0, 4));
 
@@ -96,10 +94,11 @@ export function BlogPostDetail({ slug, initialPost = null }: BlogPostDetailProps
       updateRelated(article.id, article.slug);
     };
 
-    const found =
+    const rawFound =
       initialPost && (initialPost.slug === slug || initialPost.id === slug)
         ? initialPost
         : getBlogBySlug(slug);
+    const found = rawFound && isPostPubliclyLive(rawFound) ? rawFound : null;
     if (found) {
       handleLoad(found);
     }
@@ -293,7 +292,7 @@ export function BlogPostDetail({ slug, initialPost = null }: BlogPostDetailProps
               <div className="flex items-center gap-4 text-xs text-cream/60">
                 <div className="flex items-center gap-1.5">
                   <Calendar className="h-3.5 w-3.5 text-gold" />
-                  <span>{post.publishedAt}</span>
+                  <span>{formatPublishDateTime(post.publishedAt)}</span>
                 </div>
                 <span>•</span>
                 <div className="flex items-center gap-1.5">
@@ -520,7 +519,7 @@ export function BlogPostDetail({ slug, initialPost = null }: BlogPostDetailProps
                               {rPost.readTime}
                             </span>
                             <span>•</span>
-                            <span>{rPost.publishedAt}</span>
+                            <span>{formatPublishDateTime(rPost.publishedAt)}</span>
                           </div>
                         </div>
                       </Link>
