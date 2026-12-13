@@ -4,6 +4,7 @@ import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { AIAssistant } from "@/components/site/AIAssistant";
 import { ToolsSidebar } from "@/components/tools/ToolsSidebar";
+import { ToolCard } from "@/components/tools/ToolCard";
 import {
   TOOL_CATEGORIES,
   TOOLS_CATALOG,
@@ -21,7 +22,7 @@ import {
   siteNavigationSchema,
   createBreadcrumbSchema,
 } from "@/data/seoSchemas";
-import { Upload, ShieldCheck, ArrowRight, Sparkles, Star, Clock } from "lucide-react";
+import { Upload, ShieldCheck, Sparkles, Star, Clock } from "lucide-react";
 
 const pageTitle = "Free Online Tools (100% Local & Private) | Calculators, Image, PDF & SEO | VelzX";
 const pageDescription =
@@ -406,32 +407,10 @@ function ToolsHubPage() {
                       Browse all {TOOLS_CATALOG.length} →
                     </button>
                   </div>
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {popularTools.map((tool) => {
-                      const cat = getCategoryById(tool.category);
-                      return (
-                        <Link
-                          key={tool.slug}
-                          to="/tools/$slug"
-                          params={{ slug: tool.slug }}
-                          className="group rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-wider text-muted-foreground">
-                              <span className={`h-2 w-2 rounded-full ${cat?.dotColor || "bg-gold"}`} />
-                              {cat?.shortName}
-                            </span>
-                            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-gold" />
-                          </div>
-                          <h3 className="mt-2 font-sans text-xl font-semibold text-foreground group-hover:text-primary">
-                            {tool.name}
-                          </h3>
-                          <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">
-                            {tool.shortDesc}
-                          </p>
-                        </Link>
-                      );
-                    })}
+                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {popularTools.map((tool) => (
+                      <ToolCard key={tool.slug} tool={tool} />
+                    ))}
                   </div>
                 </section>
 
@@ -506,32 +485,10 @@ function ToolsHubPage() {
                 </div>
 
                 {filteredTools.length > 0 ? (
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {filteredTools.map((tool) => {
-                      const cat = getCategoryById(tool.category);
-                      return (
-                        <Link
-                          key={tool.slug}
-                          to="/tools/$slug"
-                          params={{ slug: tool.slug }}
-                          className="group rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-wider text-muted-foreground">
-                              <span className={`h-2 w-2 rounded-full ${cat?.dotColor || "bg-gold"}`} />
-                              {cat?.shortName}
-                            </span>
-                            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground group-hover:translate-x-1 group-hover:text-gold" />
-                          </div>
-                          <h2 className="mt-2 font-sans text-xl font-semibold text-foreground group-hover:text-primary">
-                            {tool.name}
-                          </h2>
-                          <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">
-                            {tool.shortDesc}
-                          </p>
-                        </Link>
-                      );
-                    })}
+                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {filteredTools.map((tool) => (
+                      <ToolCard key={tool.slug} tool={tool} />
+                    ))}
                   </div>
                 ) : (
                   <div className="rounded-2xl border border-border bg-card p-10 text-center space-y-2">

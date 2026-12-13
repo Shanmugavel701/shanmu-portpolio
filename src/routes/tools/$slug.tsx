@@ -5,6 +5,7 @@ import { Footer } from "@/components/site/Footer";
 import { AIAssistant } from "@/components/site/AIAssistant";
 import { ToolsSidebar } from "@/components/tools/ToolsSidebar";
 import { ToolWorkspace } from "@/components/tools/ToolWorkspace";
+import { ToolCard } from "@/components/tools/ToolCard";
 import {
   getToolBySlug,
   getCategoryById,
@@ -22,7 +23,7 @@ import {
   siteNavigationSchema,
   createBreadcrumbSchema,
 } from "@/data/seoSchemas";
-import { Star, ShieldCheck, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
+import { Star, ShieldCheck, CheckCircle2, AlertCircle } from "lucide-react";
 
 export const Route = createFileRoute("/tools/$slug")({
   loader: ({ params }) => {
@@ -329,25 +330,9 @@ function ToolDetailPage() {
               <h2 className="font-sans text-2xl font-semibold text-foreground">
                 Related local tools
               </h2>
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-3">
                 {related.map((rel) => (
-                  <Link
-                    key={rel.slug}
-                    to="/tools/$slug"
-                    params={{ slug: rel.slug }}
-                    className="group rounded-2xl border border-border bg-card p-5 transition-all hover:border-gold/60"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[0.68rem] uppercase tracking-wider text-gold font-semibold">
-                        {getCategoryById(rel.category)?.shortName}
-                      </span>
-                      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground group-hover:translate-x-1 group-hover:text-gold" />
-                    </div>
-                    <h3 className="mt-2 font-sans text-xl font-semibold text-foreground group-hover:text-primary">
-                      {rel.name}
-                    </h3>
-                    <p className="mt-1.5 text-xs text-muted-foreground">{rel.shortDesc}</p>
-                  </Link>
+                  <ToolCard key={rel.slug} tool={rel} />
                 ))}
               </div>
             </section>
