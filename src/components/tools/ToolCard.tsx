@@ -17,7 +17,7 @@ export function ToolCard({ tool }: { tool: ToolDefinition }) {
     <Link
       to="/tools/$slug"
       params={{ slug: tool.slug }}
-      className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-gold/70 hover:shadow-[0_14px_30px_rgba(15,23,42,0.08)]"
+      className="group flex flex-col justify-between rounded-2xl border-[1.5px] border-slate-900 bg-white p-5 sm:p-6 shadow-[0_2px_0_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#0f172a]"
     >
       <div>
         {/* Top Row: Category Pill on Left + Colored Flat Illustration on Right */}

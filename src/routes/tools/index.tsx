@@ -90,6 +90,7 @@ function ToolsHubPage() {
   const [recentSlugs, setRecentSlugs] = useState<string[]>([]);
   const [favSlugs, setFavSlugs] = useState<string[]>([]);
   const [detectedHint, setDetectedHint] = useState<{ label: string; slugs: string[] } | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     setRecentSlugs(getRecentToolSlugs());
@@ -149,25 +150,43 @@ function ToolsHubPage() {
 
   const showCatalogGrid = searchQuery.trim().length > 0 || activeView !== "home" || activeCategory !== "all";
 
+  const QUICK_ACTION_PILLS: { slug: string; pillClass: string; dotClass: string }[] = [
+    { slug: "invoice-generator", pillClass: "bg-[#fef3c7] border-amber-900/20 hover:bg-[#fde68a]", dotClass: "bg-amber-600" },
+    { slug: "widget-builder", pillClass: "bg-[#fde68a] border-amber-900/25 hover:bg-[#fcd34d]", dotClass: "bg-yellow-700" },
+    { slug: "review-collector", pillClass: "bg-[#fef9c3] border-yellow-900/20 hover:bg-[#fef08a]", dotClass: "bg-amber-500" },
+    { slug: "social-generator", pillClass: "bg-[#fce7f3] border-pink-900/20 hover:bg-[#fbcfe8]", dotClass: "bg-pink-600" },
+    { slug: "marketplace-listing-helper", pillClass: "bg-[#fed7aa] border-orange-900/20 hover:bg-[#fdba74]", dotClass: "bg-orange-600" },
+    { slug: "meta-ads-helper", pillClass: "bg-[#d8f3fe] border-sky-900/20 hover:bg-[#bae6fd]", dotClass: "bg-sky-600" },
+    { slug: "keyword-planner", pillClass: "bg-[#fee2e2] border-rose-900/20 hover:bg-[#fecaca]", dotClass: "bg-rose-600" },
+    { slug: "govt-tools", pillClass: "bg-[#e0e7ff] border-indigo-900/20 hover:bg-[#c7d2fe]", dotClass: "bg-indigo-600" },
+    { slug: "emi-calculator", pillClass: "bg-[#dbeafe] border-blue-900/20 hover:bg-[#bfdbfe]", dotClass: "bg-blue-600" },
+    { slug: "gst-calculator", pillClass: "bg-[#dcfce7] border-emerald-900/20 hover:bg-[#bbf7d0]", dotClass: "bg-emerald-600" },
+    { slug: "merge-pdf", pillClass: "bg-[#fecdd3] border-red-900/20 hover:bg-[#fda4af]", dotClass: "bg-red-600" },
+    { slug: "image-compressor", pillClass: "bg-[#f3e8ff] border-purple-900/20 hover:bg-[#e9d5ff]", dotClass: "bg-purple-600" },
+    { slug: "json-formatter", pillClass: "bg-[#e0f2fe] border-cyan-900/20 hover:bg-[#bae6fd]", dotClass: "bg-cyan-600" },
+    { slug: "qr-code-generator", pillClass: "bg-[#ecfccb] border-lime-900/20 hover:bg-[#d9f99d]", dotClass: "bg-lime-700" },
+    { slug: "resume-builder", pillClass: "bg-[#ffedd5] border-orange-900/20 hover:bg-[#fed7aa]", dotClass: "bg-orange-600" },
+  ];
+
   return (
-    <div className="min-h-screen bg-background font-sans">
+    <div className="min-h-screen bg-[#f6f7f5] font-sans text-slate-900">
       <Navbar />
 
       <main className="mx-auto max-w-[1440px] px-4 pt-24 pb-20 md:px-8 md:pt-28">
         {/* Top Local Status Bar */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-2.5 text-xs">
-          <div className="flex items-center gap-2 font-medium text-foreground">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-slate-900 bg-white px-4 py-2.5 text-xs shadow-[0_2px_0_rgba(15,23,42,0.06)]">
+          <div className="flex items-center gap-2 font-semibold text-slate-900">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span>VelzX Utility Suite · {TOOLS_CATALOG.length} Free Browser Tools</span>
           </div>
-          <div className="flex items-center gap-4 text-emerald-700 dark:text-emerald-400 font-semibold">
+          <div className="flex items-center gap-4 text-[#0d4a35] font-semibold">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5" /> 100% Local · 0 Uploads · Zero Ads
             </span>
           </div>
         </div>
 
-        <div className="flex flex-col gap-8 lg:flex-row">
+        <div className="flex flex-col gap-6 lg:flex-row items-start">
           {/* Sidebar */}
           <ToolsSidebar
             activeCategory={activeCategory}
@@ -190,32 +209,36 @@ function ToolsHubPage() {
           />
 
           {/* Main Workspace */}
-          <div className="flex-1 min-w-0 space-y-10">
+          <div className="flex-1 min-w-0 space-y-6 w-full">
             {!showCatalogGrid && (
               <>
-                {/* Hero + Smart Dropzone (Jellykit style in VelzX palette) */}
-                <section className="grid gap-6 rounded-3xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr] items-center shadow-sm">
-                  <div className="space-y-4">
-                    <div className="inline-flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[0.7rem] font-semibold text-emerald-700 dark:text-emerald-300">
-                        ● {TOOLS_CATALOG.length} Tools · Free Forever
-                      </span>
-                      <span className="rounded-full border border-border bg-background px-3 py-1 text-[0.7rem] text-muted-foreground">
-                        Zero Ads · No Upload · No Sign-Up
-                      </span>
+                {/* Hero + Smart Dropzone Twin Bento Row */}
+                <section className="grid gap-5 lg:grid-cols-[1.28fr_0.72fr] items-stretch">
+                  {/* Left Hero Card (Buttercream) */}
+                  <div className="flex flex-col justify-between rounded-2xl border-[1.5px] border-slate-900 bg-[#fcf7d9] p-6 sm:p-8 shadow-[0_2px_0_rgba(15,23,42,0.06)] space-y-5">
+                    <div className="space-y-4">
+                      <div className="inline-flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/20 bg-[#73dc26] px-3 py-1 text-[11px] font-bold text-slate-950">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#0d4a35]" />
+                          {TOOLS_CATALOG.length} Tools · Free Forever
+                        </span>
+                        <span className="rounded-full border border-slate-400/60 bg-white/95 px-3 py-1 text-[11px] font-medium text-slate-700">
+                          Zero Ads · No Upload · No Sign-Up
+                        </span>
+                      </div>
+
+                      <h1 className="font-sans text-3xl sm:text-[2.6rem] font-extrabold leading-[1.12] tracking-tight text-slate-950">
+                        VelzX Tools:{" "}
+                        <span className="inline-block rounded-md bg-[#ffd166] px-2 py-0.5 text-slate-950">
+                          {TOOLS_CATALOG.length} Free Online Tools
+                        </span>{" "}
+                        in Your Browser.
+                      </h1>
+
+                      <p className="text-sm sm:text-[15px] text-slate-700 leading-relaxed max-w-xl">
+                        Calculate Indian EMIs, GST &amp; Income Tax, compress images, merge PDFs, format JSON, build ATS resumes, and convert Tamil fonts strictly in browser RAM—zero uploads, zero watermarks.
+                      </p>
                     </div>
-
-                    <h1 className="font-sans text-3xl sm:text-5xl font-semibold leading-[1.08] text-foreground">
-                      VelzX Tools:{" "}
-                      <span className="inline-block rounded-lg bg-gold/25 px-2 text-primary">
-                        {TOOLS_CATALOG.length} Free Online Tools
-                      </span>{" "}
-                      in Your Browser.
-                    </h1>
-
-                    <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-xl">
-                      Calculate Indian EMIs, GST &amp; Income Tax, compress images, merge PDFs, format JSON, build ATS resumes, and convert Tamil fonts strictly in browser RAM—zero uploads, zero watermarks.
-                    </p>
 
                     <div className="flex flex-wrap gap-3 pt-1">
                       <button
@@ -224,40 +247,60 @@ function ToolsHubPage() {
                           setActiveCategory("all");
                           setActiveView("all");
                         }}
-                        className="rounded-xl bg-deep px-5 py-2.5 text-xs font-semibold text-cream hover:opacity-90"
+                        className="rounded-xl border-[1.5px] border-slate-900 bg-[#0d4a35] hover:bg-[#093828] px-5 py-2.5 text-xs font-bold text-white transition-colors cursor-pointer"
                       >
                         Browse all {TOOLS_CATALOG.length} tools
                       </button>
                       <Link
                         to="/tools/$slug"
                         params={{ slug: "emi-calculator" }}
-                        className="rounded-xl border border-border bg-background px-5 py-2.5 text-xs font-semibold text-foreground hover:border-gold"
+                        className="rounded-xl border-[1.5px] border-slate-900 bg-white hover:bg-slate-50 px-5 py-2.5 text-xs font-bold text-slate-900 transition-colors"
                       >
                         Open EMI Calculator →
                       </Link>
                     </div>
                   </div>
 
-                  {/* Smart File Detector Card */}
-                  <div className="rounded-2xl border-2 border-dashed border-border bg-background/80 p-6 text-center space-y-3">
-                    <label className="cursor-pointer block space-y-2">
-                      <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-gold/20 text-gold">
-                        <Upload className="h-5 w-5" />
+                  {/* Right Smart Drop Card (Apricot / Peach Bento Box) */}
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDragging(true);
+                    }}
+                    onDragLeave={() => setIsDragging(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsDragging(false);
+                      const f = e.dataTransfer.files?.[0];
+                      if (f) handleSmartDetect(f);
+                    }}
+                    className="flex flex-col rounded-2xl border-[1.5px] border-slate-900 bg-[#f8ba8e] p-3 shadow-[0_2px_0_rgba(15,23,42,0.06)]"
+                  >
+                    <label
+                      className={`flex-1 flex flex-col items-center justify-center rounded-xl border-[1.5px] border-dashed border-slate-900 px-5 py-6 text-center cursor-pointer transition-colors ${
+                        isDragging ? "bg-[#f8d0b4]" : "bg-[#fce0cc]"
+                      }`}
+                    >
+                      <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl text-slate-800">
+                        <Upload className="h-6 w-6" />
                       </div>
-                      <p className="font-sans text-xl font-semibold text-foreground">
+                      <p className="font-sans text-lg font-extrabold text-slate-950">
                         Drop anything to start
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="mt-1 text-xs text-slate-700">
                         We detect your file locally and suggest matching tools.
                       </p>
-                      <div className="flex flex-wrap justify-center gap-1.5 pt-1">
+                      <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                         {["Image", "PDF", "JSON", "Text", "WebP", "DOCX"].map((tag) => (
-                          <span key={tag} className="rounded border border-border bg-card px-2 py-0.5 text-[0.65rem] text-muted-foreground">
+                          <span
+                            key={tag}
+                            className="rounded-md border border-slate-900/20 bg-[#fdf0e6] px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                          >
                             {tag}
                           </span>
                         ))}
                       </div>
-                      <span className="mt-3 inline-flex rounded-lg bg-gold px-4 py-2 text-xs font-semibold text-ink">
+                      <span className="mt-4 inline-flex rounded-xl border-[1.5px] border-slate-900 bg-[#ef9b57] hover:bg-[#e78d45] px-5 py-2 text-xs font-bold text-slate-950 shadow-[2px_2px_0_#0f172a] transition-all">
                         Choose local file
                       </span>
                       <input
@@ -269,14 +312,14 @@ function ToolsHubPage() {
                           e.target.value = "";
                         }}
                       />
+                      <p className="mt-4 text-[11px] font-medium text-slate-700">
+                        • 0 bytes uploaded · runs strictly on this device
+                      </p>
                     </label>
-                    <p className="text-[0.68rem] text-emerald-700 dark:text-emerald-400">
-                      ● 0 bytes uploaded · runs strictly on this device
-                    </p>
 
                     {detectedHint && (
-                      <div className="mt-3 rounded-xl border border-gold/40 bg-gold/10 p-3 text-left space-y-2">
-                        <p className="text-xs font-semibold text-foreground">{detectedHint.label}</p>
+                      <div className="mt-2.5 rounded-xl border-[1.5px] border-slate-900 bg-white p-3 text-left space-y-2">
+                        <p className="text-xs font-bold text-slate-900">{detectedHint.label}</p>
                         <div className="flex flex-wrap gap-1.5">
                           {detectedHint.slugs.map((s) => {
                             const t = getToolBySlug(s);
@@ -286,7 +329,7 @@ function ToolsHubPage() {
                                 key={s}
                                 to="/tools/$slug"
                                 params={{ slug: s }}
-                                className="rounded-lg bg-card border border-border px-2.5 py-1 text-[0.7rem] font-medium hover:border-gold"
+                                className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:border-slate-900 hover:bg-amber-50"
                               >
                                 {t.name}
                               </Link>
@@ -298,42 +341,29 @@ function ToolsHubPage() {
                   </div>
                 </section>
 
-                {/* Quick Actions */}
-                <section className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-sans text-xl font-semibold text-foreground">Quick actions</h2>
-                    <span className="text-xs text-muted-foreground">100% Free · Instant Launch</span>
+                {/* Quick Actions Bento Container */}
+                <section className="rounded-2xl border-[1.5px] border-slate-900 bg-white p-5 sm:p-6 shadow-[0_2px_0_rgba(15,23,42,0.06)] space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="font-sans text-lg sm:text-xl font-extrabold text-slate-950">
+                      Quick actions
+                    </h2>
+                    <span className="text-xs font-medium text-slate-500">
+                      100% Free · Instant Launch
+                    </span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {[
-                      "invoice-generator",
-                      "widget-builder",
-                      "review-collector",
-                      "social-generator",
-                      "marketplace-listing-helper",
-                      "meta-ads-helper",
-                      "keyword-planner",
-                      "govt-tools",
-                      "emi-calculator",
-                      "gst-calculator",
-                      "merge-pdf",
-                      "image-compressor",
-                      "json-formatter",
-                      "qr-code-generator",
-                      "resume-builder",
-                    ].map((slug) => {
-                      const t = getToolBySlug(slug);
+                    {QUICK_ACTION_PILLS.map((item) => {
+                      const t = getToolBySlug(item.slug);
                       if (!t) return null;
-                      const cat = getCategoryById(t.category);
                       return (
                         <Link
-                          key={slug}
+                          key={item.slug}
                           to="/tools/$slug"
-                          params={{ slug }}
-                          className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-gold"
+                          params={{ slug: item.slug }}
+                          className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold text-slate-900 transition-all hover:-translate-y-0.5 ${item.pillClass}`}
                         >
-                          <span className={`h-2 w-2 rounded-full ${cat?.dotColor || "bg-gold"}`} />
-                          {t.name}
+                          <span className={`h-2 w-2 rounded-full shrink-0 ${item.dotClass}`} />
+                          <span>{t.name}</span>
                         </Link>
                       );
                     })}
@@ -342,12 +372,16 @@ function ToolsHubPage() {
 
                 {/* Recent & Favorites */}
                 <section className="grid gap-4 md:grid-cols-2">
-                  <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
+                  <div className="rounded-2xl border-[1.5px] border-slate-900 bg-white p-5 space-y-3 shadow-[0_2px_0_rgba(15,23,42,0.06)]">
                     <div className="flex items-center justify-between">
-                      <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                        <Clock className="h-4 w-4 text-gold" /> Recently used
+                      <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                        <Clock className="h-4 w-4 text-amber-600" /> Recently used
                       </h2>
-                      <button type="button" onClick={() => setActiveView("recent")} className="text-xs text-primary hover:underline">
+                      <button
+                        type="button"
+                        onClick={() => setActiveView("recent")}
+                        className="text-xs font-semibold text-[#0d4a35] hover:underline cursor-pointer"
+                      >
                         All →
                       </button>
                     </div>
@@ -356,23 +390,34 @@ function ToolsHubPage() {
                         {recentSlugs.map((slug) => {
                           const t = getToolBySlug(slug);
                           return t ? (
-                            <Link key={slug} to="/tools/$slug" params={{ slug }} className="rounded-full border border-border bg-background px-3 py-1 text-xs hover:border-gold">
+                            <Link
+                              key={slug}
+                              to="/tools/$slug"
+                              params={{ slug }}
+                              className="rounded-full border border-slate-300 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-800 hover:border-slate-900"
+                            >
                               {t.name}
                             </Link>
                           ) : null;
                         })}
                       </div>
                     ) : (
-                      <p className="text-xs text-muted-foreground">Open any tool and it will appear here for one-click return.</p>
+                      <p className="text-xs text-slate-500">
+                        Open any tool and it will appear here for one-click return.
+                      </p>
                     )}
                   </div>
 
-                  <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
+                  <div className="rounded-2xl border-[1.5px] border-slate-900 bg-white p-5 space-y-3 shadow-[0_2px_0_rgba(15,23,42,0.06)]">
                     <div className="flex items-center justify-between">
-                      <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                        <Star className="h-4 w-4 text-gold" /> Your favorites
+                      <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                        <Star className="h-4 w-4 text-amber-500" /> Your favorites
                       </h2>
-                      <button type="button" onClick={() => setActiveView("favorites")} className="text-xs text-primary hover:underline">
+                      <button
+                        type="button"
+                        onClick={() => setActiveView("favorites")}
+                        className="text-xs font-semibold text-[#0d4a35] hover:underline cursor-pointer"
+                      >
                         Manage →
                       </button>
                     </div>
@@ -381,28 +426,35 @@ function ToolsHubPage() {
                         {favSlugs.map((slug) => {
                           const t = getToolBySlug(slug);
                           return t ? (
-                            <Link key={slug} to="/tools/$slug" params={{ slug }} className="rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-medium hover:bg-gold/20">
+                            <Link
+                              key={slug}
+                              to="/tools/$slug"
+                              params={{ slug }}
+                              className="rounded-full border border-amber-400 bg-amber-50 px-3 py-1 text-xs font-semibold text-slate-900 hover:bg-amber-100"
+                            >
                               ★ {t.name}
                             </Link>
                           ) : null;
                         })}
                       </div>
                     ) : (
-                      <p className="text-xs text-muted-foreground">Click ☆ Save on any tool page to pin it here for quick access.</p>
+                      <p className="text-xs text-slate-500">
+                        Click ☆ Save on any tool page to pin it here for quick access.
+                      </p>
                     )}
                   </div>
                 </section>
 
                 {/* Most Popular Browser Tools */}
-                <section className="space-y-4">
+                <section className="space-y-4 pt-2">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-sans text-2xl font-semibold text-foreground flex items-center gap-2">
-                      <Sparkles className="h-5 w-5 text-gold" /> Most popular browser tools
+                    <h2 className="font-sans text-2xl font-extrabold text-slate-950 flex items-center gap-2">
+                      <Sparkles className="h-5 w-5 text-amber-500" /> Most popular browser tools
                     </h2>
                     <button
                       type="button"
                       onClick={() => setActiveView("all")}
-                      className="text-xs font-semibold text-primary hover:underline"
+                      className="text-xs font-bold text-[#0d4a35] hover:underline cursor-pointer"
                     >
                       Browse all {TOOLS_CATALOG.length} →
                     </button>
@@ -415,8 +467,8 @@ function ToolsHubPage() {
                 </section>
 
                 {/* Browse All Categories */}
-                <section className="space-y-4">
-                  <h2 className="font-sans text-2xl font-semibold text-foreground">
+                <section className="space-y-4 pt-2">
+                  <h2 className="font-sans text-2xl font-extrabold text-slate-950">
                     Browse all {TOOL_CATEGORIES.length} categories ({TOOLS_CATALOG.length} free tools)
                   </h2>
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -430,18 +482,18 @@ function ToolsHubPage() {
                             setActiveCategory(cat.id);
                             setActiveView("all");
                           }}
-                          className="text-left rounded-2xl border border-border bg-card p-5 transition-all hover:border-gold/60 hover:shadow-sm space-y-2"
+                          className="text-left rounded-2xl border-[1.5px] border-slate-900 bg-white p-5 transition-all hover:-translate-y-0.5 shadow-[0_2px_0_rgba(15,23,42,0.06)] hover:shadow-[3px_3px_0_#0f172a] space-y-2 cursor-pointer"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="inline-flex items-center gap-2 font-sans text-xl font-semibold text-foreground">
+                            <span className="inline-flex items-center gap-2 font-sans text-lg font-extrabold text-slate-950">
                               <span className={`h-2.5 w-2.5 rounded-full ${cat.dotColor}`} />
                               {cat.name}
                             </span>
-                            <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[0.68rem] font-semibold">
+                            <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
                               {tools.length}
                             </span>
                           </div>
-                          <p className="text-xs text-muted-foreground leading-relaxed">{cat.description}</p>
+                          <p className="text-xs text-slate-600 leading-relaxed">{cat.description}</p>
                         </button>
                       );
                     })}
@@ -453,9 +505,9 @@ function ToolsHubPage() {
             {/* Filtered / Category / All Tools Grid */}
             {showCatalogGrid && (
               <section className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-slate-900 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)]">
                   <div>
-                    <h1 className="font-sans text-3xl font-semibold text-foreground">
+                    <h1 className="font-sans text-2xl sm:text-3xl font-extrabold text-slate-950">
                       {searchQuery
                         ? `Search results for "${searchQuery}"`
                         : activeView === "recent"
@@ -466,7 +518,7 @@ function ToolsHubPage() {
                         ? getCategoryById(activeCategory)?.name
                         : `All ${TOOLS_CATALOG.length} Browser Tools`}
                     </h1>
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className="text-xs text-slate-600 mt-1">
                       Showing {filteredTools.length} tool(s) · 100% local execution
                     </p>
                   </div>
@@ -478,7 +530,7 @@ function ToolsHubPage() {
                       setActiveView("home");
                       navigate({ to: "/tools", search: { category: undefined } });
                     }}
-                    className="rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium hover:border-gold"
+                    className="rounded-xl border-[1.5px] border-slate-900 bg-slate-50 hover:bg-slate-100 px-3.5 py-2 text-xs font-bold text-slate-900 cursor-pointer"
                   >
                     ← Back to Tools Home
                   </button>
@@ -491,9 +543,9 @@ function ToolsHubPage() {
                     ))}
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-border bg-card p-10 text-center space-y-2">
-                    <p className="text-sm font-medium text-foreground">No tools matched your filter.</p>
-                    <p className="text-xs text-muted-foreground">Try clearing your search or browsing all categories.</p>
+                  <div className="rounded-2xl border-[1.5px] border-slate-900 bg-white p-10 text-center space-y-2">
+                    <p className="text-sm font-bold text-slate-900">No tools matched your filter.</p>
+                    <p className="text-xs text-slate-500">Try clearing your search or browsing all categories.</p>
                   </div>
                 )}
               </section>
