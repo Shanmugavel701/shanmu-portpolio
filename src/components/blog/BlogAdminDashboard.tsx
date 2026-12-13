@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import {
   BlogPost,
   BLOG_CATEGORIES,
+  DEFAULT_AUTHOR_AVATAR,
   getAllBlogCategories,
   getStoredCustomCategories,
   addCustomBlogCategory,
@@ -252,7 +253,7 @@ export function BlogAdminDashboard() {
       author: {
         name: "Shanmugavel",
         role: "Website Developer & Growth Specialist",
-        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+        avatar: DEFAULT_AUTHOR_AVATAR,
       },
       publishedAt: nowIso,
       readTime: "5 min read",
@@ -284,7 +285,7 @@ create table if not exists public.blogs (
   cover_image text default '',
   category text default 'Web Development',
   tags text[] default '{}',
-  author jsonb default '{"name":"Shanmugavel","role":"Website Developer & Growth Specialist","avatar":"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"}'::jsonb,
+  author jsonb default '{"name":"Shanmugavel","role":"Website Developer & Growth Specialist","avatar":"/favicon.png"}'::jsonb,
   published_at text default '',
   read_time text default '5 min read',
   status text default 'published',

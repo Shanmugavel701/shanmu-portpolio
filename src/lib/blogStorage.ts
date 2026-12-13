@@ -39,6 +39,20 @@ export const BLOG_CATEGORIES = [
   "Case Studies",
 ] as const;
 
+export const DEFAULT_AUTHOR_AVATAR = "/favicon.png";
+
+/**
+ * Ensures blog authors use the brand favicon image by default
+ * and automatically upgrades any legacy stock Unsplash avatar URLs.
+ */
+export function resolveAuthorAvatar(avatar?: string): string {
+  const clean = (avatar || "").trim();
+  if (!clean || clean.includes("photo-1534528741775")) {
+    return DEFAULT_AUTHOR_AVATAR;
+  }
+  return clean;
+}
+
 const CUSTOM_CATEGORIES_KEY = "shanmu_custom_blog_categories_v1";
 
 /**
@@ -310,11 +324,15 @@ export function mapRowToBlogPost(row: any): BlogPost {
     tags: Array.isArray(row.tags) ? row.tags : [],
     author:
       typeof row.author === "object" && row.author !== null
-        ? row.author
+        ? {
+            name: row.author.name || "Shanmugavel",
+            role: row.author.role || "Website Developer & Growth Specialist",
+            avatar: resolveAuthorAvatar(row.author.avatar),
+          }
         : {
             name: "Shanmugavel",
             role: "Website Developer & Growth Specialist",
-            avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+            avatar: DEFAULT_AUTHOR_AVATAR,
           },
     publishedAt: row.published_at || new Date().toISOString().slice(0, 10),
     readTime: row.read_time || "5 min read",
@@ -371,9 +389,20 @@ export function getStoredBlogs(): BlogPost[] {
     }
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      return parsed.filter(
-        (b) => b && typeof b === "object" && !deleted.has(b.id) && !deleted.has(b.slug)
-      );
+      return parsed
+        .filter(
+          (b) => b && typeof b === "object" && !deleted.has(b.id) && !deleted.has(b.slug)
+        )
+        .map((b) => ({
+          ...b,
+          author: b.author
+            ? { ...b.author, avatar: resolveAuthorAvatar(b.author.avatar) }
+            : {
+                name: "Shanmugavel",
+                role: "Website Developer & Growth Specialist",
+                avatar: DEFAULT_AUTHOR_AVATAR,
+              },
+        }));
     }
     return [];
   } catch (e) {
@@ -586,12 +615,13 @@ export async function saveOrUpdateBlogPost(
         "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=80",
       category: post.category || "Web Development",
       tags: post.tags && post.tags.length > 0 ? post.tags : ["Engineering"],
-      author: post.author || {
-        name: "Shanmugavel",
-        role: "Website Developer & Growth Specialist",
-        avatar:
-          "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
-      },
+      author: post.author
+        ? { ...post.author, avatar: resolveAuthorAvatar(post.author.avatar) }
+        : {
+            name: "Shanmugavel",
+            role: "Website Developer & Growth Specialist",
+            avatar: DEFAULT_AUTHOR_AVATAR,
+          },
       publishedAt: post.publishedAt || nowStr,
       readTime: post.readTime || `${Math.max(1, Math.ceil((post.content?.split(/\s+/).length || 50) / 200))} min read`,
       status: post.status || "published",

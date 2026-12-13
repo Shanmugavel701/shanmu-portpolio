@@ -10,6 +10,7 @@ import {
   isBlogDeleted,
   isPostPubliclyLive,
   formatPublishDateTime,
+  resolveAuthorAvatar,
 } from "@/lib/blogStorage";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -279,7 +280,7 @@ export function BlogPostDetail({ slug, initialPost = null }: BlogPostDetailProps
             <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 max-w-5xl">
               <div className="flex items-center gap-3.5">
                 <img
-                  src={post.author.avatar || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"}
+                  src={resolveAuthorAvatar(post.author?.avatar)}
                   alt={post.author.name}
                   className="h-11 w-11 rounded-full object-cover border-2 border-gold/40"
                 />
@@ -422,7 +423,7 @@ export function BlogPostDetail({ slug, initialPost = null }: BlogPostDetailProps
                 <div className="flex items-center gap-4">
                   <div className="relative shrink-0">
                     <img
-                      src={post.author.avatar || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"}
+                      src={resolveAuthorAvatar(post.author?.avatar)}
                       alt={post.author.name}
                       className="h-16 w-16 rounded-full object-cover border-2 border-gold/40 shadow-sm"
                     />

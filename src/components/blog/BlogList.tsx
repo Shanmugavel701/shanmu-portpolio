@@ -8,6 +8,7 @@ import {
   fetchBlogsFromSupabase,
   isPostPubliclyLive,
   formatPublishDateTime,
+  resolveAuthorAvatar,
 } from "@/lib/blogStorage";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -187,7 +188,7 @@ export function BlogList({ initialBlogs = [] }: { initialBlogs?: BlogPost[] }) {
                   <div className="pt-8 mt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <img
-                        src={featuredPost.author.avatar}
+                        src={resolveAuthorAvatar(featuredPost.author?.avatar)}
                         alt={featuredPost.author.name}
                         className="h-9 w-9 rounded-full object-cover border border-gold/40"
                       />
@@ -350,7 +351,7 @@ export function BlogList({ initialBlogs = [] }: { initialBlogs?: BlogPost[] }) {
                     <div className="pt-5 mt-4 border-t border-border flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src={post.author.avatar}
+                          src={resolveAuthorAvatar(post.author?.avatar)}
                           alt={post.author.name}
                           className="h-7 w-7 rounded-full object-cover border border-border"
                         />
