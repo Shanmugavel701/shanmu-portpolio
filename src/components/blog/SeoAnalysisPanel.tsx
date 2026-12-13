@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { BlogPost } from "@/lib/blogStorage";
 import {
   analyzeBlogPostSeo,
@@ -6,27 +6,28 @@ import {
   SeoAnalysisResult,
 } from "@/lib/seoAnalyzer";
 import {
+  analyzeClaudeBlogQuality,
+  cleanProseHygiene,
+  QualityPriority,
+} from "@/lib/claudeBlogEngine";
+import {
   Sparkles,
   CheckCircle2,
   AlertTriangle,
   XCircle,
   Wand2,
   Sliders,
-  Search,
-  Zap,
-  HelpCircle,
   FileText,
   Image as ImageIcon,
-  Link as LinkIcon,
   Tag,
-  TrendingUp,
-  RefreshCw,
   Globe,
   Smartphone,
   Monitor,
   Share2,
-  Layers,
-  ArrowRight,
+  Bot,
+  Eraser,
+  ShieldCheck,
+  Award,
 } from "lucide-react";
 
 interface SeoAnalysisPanelProps {
@@ -44,9 +45,24 @@ export function SeoAnalysisPanel({
   const [filterStatus, setFilterStatus] = useState<"all" | "fail" | "warning" | "pass">("all");
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile" | "social">("desktop");
   const [isApplyingFix, setIsApplyingFix] = useState(false);
+  const [claudePriorityFilter, setClaudePriorityFilter] = useState<"all" | QualityPriority>("all");
 
   // Compute live SEO analysis
   const analysis: SeoAnalysisResult = analyzeBlogPostSeo(post, customKeyword);
+  const claudeAnalysis = useMemo(
+    () => analyzeClaudeBlogQuality(post, customKeyword),
+    [post, customKeyword]
+  );
+
+  const handleCleanProseHygiene = () => {
+    const { cleanedHtml, replacementsCount } = cleanProseHygiene(post.content || "");
+    if (replacementsCount === 0) {
+      onToast("Prose is already clean — zero em-dash or en-dash issues!");
+      return;
+    }
+    onUpdatePost({ ...post, content: cleanedHtml });
+    onToast(`Cleaned ${replacementsCount} prose punctuation issue(s)!`);
+  };
 
   const handleAutoFixAll = () => {
     setIsApplyingFix(true);
@@ -376,6 +392,221 @@ export function SeoAnalysisPanel({
             </div>
           </div>
         )}
+      </div>
+
+      {/* claude-blog 100-Point Editorial Quality, AI Citation & Prose Hygiene Suite */}
+      <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-xs space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                <Award className="h-3 w-3" /> claude-blog 100-Pt Rubric
+              </span>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
+                  claudeAnalysis.passesDeliveryGate
+                    ? "bg-emerald-600 text-white border-emerald-700"
+                    : claudeAnalysis.passesQualityFloor
+                    ? "bg-amber-50 text-amber-800 border-amber-300"
+                    : "bg-red-50 text-red-700 border-red-200"
+                }`}
+              >
+                {claudeAnalysis.passesDeliveryGate
+                  ? "Passes 90+ Delivery Gate"
+                  : claudeAnalysis.passesQualityFloor
+                  ? "Passes 70+ Floor (Target 90)"
+                  : "Below 70 Quality Floor"}
+              </span>
+            </div>
+            <h4 className="font-display text-lg font-bold text-slate-900">
+              Editorial Quality: {claudeAnalysis.overallScore}/100 ({claudeAnalysis.band})
+            </h4>
+            <p className="text-xs text-slate-500">
+              Flesch Readability: <strong>{claudeAnalysis.fleschReadingEase}/100</strong> ({claudeAnalysis.readabilityLabel}) • Avg sentence: <strong>{claudeAnalysis.avgSentenceWords}w</strong> • Target depth: <strong>{claudeAnalysis.targetWordRange[0]}-{claudeAnalysis.targetWordRange[1]} words</strong> ({claudeAnalysis.detectedTemplate})
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleCleanProseHygiene}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3.5 py-2 text-xs font-bold text-slate-800 transition-colors cursor-pointer"
+            >
+              <Eraser className="h-3.5 w-3.5 text-amber-600" />
+              Strip Dashes ({claudeAnalysis.proseHygiene.totalPunctuationIssues})
+            </button>
+          </div>
+        </div>
+
+        {/* 5 Weighted claude-blog Category Breakdown Bars */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {claudeAnalysis.categories.map((cat) => (
+            <div key={cat.id} className="rounded-xl border border-slate-200 bg-slate-50/50 p-3 space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-slate-800">{cat.label}</span>
+                <span
+                  className={`font-extrabold ${
+                    cat.percent >= 80
+                      ? "text-emerald-700"
+                      : cat.percent >= 60
+                      ? "text-amber-700"
+                      : "text-red-600"
+                  }`}
+                >
+                  {cat.score}/{cat.maxScore}
+                </span>
+              </div>
+              <div className="w-full bg-slate-200/70 rounded-full h-1.5 overflow-hidden">
+                <div
+                  className={`h-full transition-all duration-500 ${
+                    cat.percent >= 80
+                      ? "bg-emerald-600"
+                      : cat.percent >= 60
+                      ? "bg-amber-500"
+                      : "bg-red-500"
+                  }`}
+                  style={{ width: `${cat.percent}%` }}
+                />
+              </div>
+              <p className="text-[10px] text-slate-500 truncate">{cat.summary}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* AI Citation Readiness Per Engine + Prose Slop Summary */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+                <Bot className="h-4 w-4 text-emerald-700" />
+                AI Citation Engine Readiness (GEO)
+              </div>
+              <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-extrabold">
+                Overall: {claudeAnalysis.aiCitation.overall}/100
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {[
+                claudeAnalysis.aiCitation.aiOverview,
+                claudeAnalysis.aiCitation.perplexity,
+                claudeAnalysis.aiCitation.chatgpt,
+              ].map((engine) => (
+                <div key={engine.label} className="rounded-lg border border-slate-200 bg-white p-3">
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-800">
+                    <span className="truncate">{engine.label}</span>
+                    <span className={engine.score >= 75 ? "text-emerald-700" : "text-amber-700"}>
+                      {engine.score}%
+                    </span>
+                  </div>
+                  <div className="mt-1.5 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                    <div
+                      className={`h-full ${engine.score >= 75 ? "bg-emerald-500" : "bg-amber-500"}`}
+                      style={{ width: `${engine.score}%` }}
+                    />
+                  </div>
+                  <p className="mt-1.5 text-[10px] text-slate-500">{engine.strength}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
+                <ShieldCheck className="h-4 w-4 text-emerald-700" />
+                AI-Slop Hygiene
+              </span>
+              <span className="text-xs font-extrabold text-slate-900">
+                {claudeAnalysis.proseHygiene.cleanScore}% Clean
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-600 leading-relaxed">
+              Dash violations: <strong>{claudeAnalysis.proseHygiene.totalPunctuationIssues}</strong> • AI clichés: <strong>{claudeAnalysis.proseHygiene.aiPhrasesFound.length}</strong> • Trigger terms: <strong>{claudeAnalysis.proseHygiene.triggerWordsFound.length}</strong> • Transitions: <strong>{claudeAnalysis.proseHygiene.transitionWordCount}</strong>
+            </p>
+            {claudeAnalysis.proseHygiene.aiPhrasesFound.length > 0 && (
+              <div className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                Flagged clichés: {claudeAnalysis.proseHygiene.aiPhrasesFound.slice(0, 4).map((p) => p.phrase).join(", ")}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Prioritized claude-blog Checklist */}
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h5 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              claude-blog Quality &amp; GEO Action Items ({claudeAnalysis.issues.filter((i) => !i.passed).length} open)
+            </h5>
+            <div className="flex flex-wrap items-center gap-1 text-[11px] font-semibold">
+              {(["all", "critical", "high", "medium", "low"] as const).map((lvl) => (
+                <button
+                  key={lvl}
+                  type="button"
+                  onClick={() => setClaudePriorityFilter(lvl)}
+                  className={`rounded-lg px-2.5 py-1 capitalize transition-colors cursor-pointer ${
+                    claudePriorityFilter === lvl
+                      ? "bg-slate-900 text-white"
+                      : "bg-slate-100 text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {lvl}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {claudeAnalysis.issues
+              .filter((issue) =>
+                claudePriorityFilter === "all" ? true : issue.priority === claudePriorityFilter
+              )
+              .map((issue) => (
+                <div
+                  key={issue.id}
+                  className={`rounded-xl border p-3.5 text-xs space-y-1 ${
+                    issue.passed
+                      ? "border-emerald-200/80 bg-emerald-50/30"
+                      : issue.priority === "critical"
+                      ? "border-red-200 bg-red-50/40"
+                      : "border-amber-200 bg-amber-50/40"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-slate-900 flex items-center gap-1.5">
+                      {issue.passed ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                      ) : issue.priority === "critical" ? (
+                        <XCircle className="h-3.5 w-3.5 text-red-600 shrink-0" />
+                      ) : (
+                        <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                      )}
+                      {issue.title}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${
+                        issue.passed
+                          ? "bg-emerald-100 text-emerald-800"
+                          : issue.priority === "critical"
+                          ? "bg-red-100 text-red-800"
+                          : issue.priority === "high"
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-slate-200 text-slate-700"
+                      }`}
+                    >
+                      {issue.passed ? "Pass" : issue.priority}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-600">{issue.detail}</p>
+                  {!issue.passed && (
+                    <p className="text-[10px] font-semibold text-emerald-800">
+                      Fix: {issue.fixHint}
+                    </p>
+                  )}
+                </div>
+              ))}
+          </div>
+        </div>
       </div>
 
       {/* Actionable SEO Checklist & Suggestion Feed */}

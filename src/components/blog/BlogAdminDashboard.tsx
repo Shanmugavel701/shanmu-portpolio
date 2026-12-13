@@ -22,7 +22,9 @@ import { AdminLogin } from "@/components/blog/AdminLogin";
 import { AdminSidebar } from "@/components/blog/AdminSidebar";
 import { TiptapEditor } from "@/components/blog/TiptapEditor";
 import { SeoAnalysisPanel } from "@/components/blog/SeoAnalysisPanel";
+import { ClaudeBlogWriter } from "@/components/blog/ClaudeBlogWriter";
 import { analyzeBlogPostSeo, autoFixBlogPostSeo } from "@/lib/seoAnalyzer";
+import { analyzeClaudeBlogQuality } from "@/lib/claudeBlogEngine";
 import { uploadImageToCloudinary, isCloudinaryConfigured } from "@/lib/cloudinary";
 import { optimizeImageToWebP, OptimizationResult } from "@/lib/imageOptimizer";
 import {
@@ -108,7 +110,7 @@ export function BlogAdminDashboard() {
   // Editor Modal State
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
-  const [activeTab, setActiveTab] = useState<"content" | "seo" | "preview">("content");
+  const [activeTab, setActiveTab] = useState<"content" | "writer" | "seo" | "preview">("content");
   const [tagInput, setTagInput] = useState("");
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [coverOptimizationInfo, setCoverOptimizationInfo] = useState<OptimizationResult | null>(null);
@@ -1148,24 +1150,42 @@ grant all on public.blogs to service_role;`;
                     : "Draft"}
                 </span>
 
-                {/* Live SEO Score Pill */}
+                {/* Live SEO + claude-blog Quality Pills */}
                 {(() => {
                   const seoScore = analyzeBlogPostSeo(editingPost).totalScore;
+                  const claudeQuality = analyzeClaudeBlogQuality(editingPost);
                   return (
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("seo")}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold border transition-transform hover:scale-105 cursor-pointer ${
-                        seoScore >= 80
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-300"
-                          : seoScore >= 60
-                          ? "bg-amber-50 text-amber-700 border-amber-300"
-                          : "bg-red-50 text-red-700 border-red-300"
-                      }`}
-                    >
-                      <Sparkles className="h-3 w-3" />
-                      <span>SEO: {seoScore}/100</span>
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("seo")}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold border transition-transform hover:scale-105 cursor-pointer ${
+                          seoScore >= 80
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-300"
+                            : seoScore >= 60
+                            ? "bg-amber-50 text-amber-700 border-amber-300"
+                            : "bg-red-50 text-red-700 border-red-300"
+                        }`}
+                      >
+                        <Sparkles className="h-3 w-3" />
+                        <span>SEO: {seoScore}/100</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("seo")}
+                        className={`hidden md:inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold border transition-transform hover:scale-105 cursor-pointer ${
+                          claudeQuality.overallScore >= 90
+                            ? "bg-emerald-600 text-white border-emerald-700"
+                            : claudeQuality.overallScore >= 70
+                            ? "bg-teal-50 text-teal-800 border-teal-300"
+                            : "bg-amber-50 text-amber-800 border-amber-300"
+                        }`}
+                        title="claude-blog 100-Point Editorial Quality & GEO Score"
+                      >
+                        <span>Quality: {claudeQuality.overallScore}/100 ({claudeQuality.band})</span>
+                      </button>
+                    </>
                   );
                 })()}
               </div>
@@ -1186,6 +1206,17 @@ grant all on public.blogs to service_role;`;
               </button>
               <button
                 type="button"
+                onClick={() => setActiveTab("writer")}
+                className={`rounded-lg px-3.5 py-1.5 font-semibold transition-all cursor-pointer ${
+                  activeTab === "writer"
+                    ? "bg-emerald-700 text-white shadow-sm"
+                    : "text-emerald-800 hover:text-emerald-950"
+                }`}
+              >
+                Writing Studio
+              </button>
+              <button
+                type="button"
                 onClick={() => setActiveTab("seo")}
                 className={`rounded-lg px-3.5 py-1.5 font-semibold transition-all cursor-pointer ${
                   activeTab === "seo"
@@ -1193,7 +1224,7 @@ grant all on public.blogs to service_role;`;
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                SEO &amp; Meta
+                SEO &amp; Quality
               </button>
               <button
                 type="button"
@@ -1306,13 +1337,23 @@ grant all on public.blogs to service_role;`;
 
                   {/* Rich TipTap Editor Full Canvas */}
                   <div className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-xs space-y-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
                       <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
                         Article Body Content
                       </label>
-                      <span className="text-[11px] text-slate-400">
-                        TipTap Pro 2.x • Rich Typography
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab("writer")}
+                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 transition-colors cursor-pointer"
+                        >
+                          <Sparkles className="h-3 w-3" />
+                          Templates &amp; AI-Slop Cleaner
+                        </button>
+                        <span className="text-[11px] text-slate-400">
+                          TipTap Pro 2.x • Rich Typography
+                        </span>
+                      </div>
                     </div>
                     <TiptapEditor
                       content={editingPost.content}
@@ -1830,6 +1871,16 @@ grant all on public.blogs to service_role;`;
                   </div>
                 </div>
               </div>
+            )}
+
+            {/* Tab: Writing Studio (claude-blog Templates & Prose Hygiene) */}
+            {activeTab === "writer" && (
+              <ClaudeBlogWriter
+                post={editingPost}
+                onUpdatePost={(updated) => setEditingPost(updated)}
+                onToast={showToast}
+                onJumpToSeo={() => setActiveTab("seo")}
+              />
             )}
 
             {/* Tab: SEO & Meta (with Full SeoAnalysisPanel) */}
