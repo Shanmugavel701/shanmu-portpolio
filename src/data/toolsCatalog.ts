@@ -5,7 +5,9 @@ export type ToolCategoryId =
   | "pdf"
   | "career"
   | "dev-seo"
-  | "converters";
+  | "converters"
+  | "business-marketing"
+  | "govt";
 
 export interface ToolCategory {
   id: ToolCategoryId;
@@ -108,6 +110,24 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
       "Convert units, currencies, time zones, and Tamil Unicode ↔ Bamini/TSCII legacy fonts offline.",
     dotColor: "bg-orange-500",
     engineLabel: "Offline Mapping & Rate Engine",
+  },
+  {
+    id: "business-marketing",
+    name: "Business, E-Commerce & Marketing",
+    shortName: "Business & Ads",
+    description:
+      "Invoice generator, copy-paste website widgets (Powered by VelzX), Review Collector, Social Bio/Hashtags, Amazon/Flipkart/Meesho listing helper, and Meta Ads.",
+    dotColor: "bg-yellow-500",
+    engineLabel: "Client Template & Growth Engine",
+  },
+  {
+    id: "govt",
+    name: "Govt Tools (PF, Aadhaar, PAN & Schemes)",
+    shortName: "Govt Tools",
+    description:
+      "Verified official Indian government portals for PF, Aadhaar, PAN & Schemes status plus private offline EPF corpus & format validators.",
+    dotColor: "bg-indigo-500",
+    engineLabel: "Offline Verhoeff & Official Directory",
   },
 ];
 
@@ -1275,6 +1295,207 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       "Inspect the decoded Header, Payload JSON, and Expiry status.",
     ],
     keywords: ["jwt decoder", "decode jwt locally", "jwt token inspector"],
+  },
+
+  // ── 8. SEO KEYWORD PLANNER ────────────────────────────────────────────────
+  {
+    slug: "keyword-planner",
+    name: "Keyword Planner",
+    category: "dev-seo",
+    popular: true,
+    shortDesc:
+      "Generate commercial, local SEO, long-tail, and AEO question keywords from any seed topic with CSV export.",
+    engine: "Local SEO Intent & Combinator Engine",
+    limit: "Unlimited keywords · CSV Export",
+    quickFact:
+      "Combines seed keywords, target cities, and audience modifiers into structured buyer, local, comparison, and AEO question clusters.",
+    whenToUse: [
+      "Planning blog articles, local service landing pages, or Google Ads keyword groups.",
+      "Combining modifier × core service × city lists cleanly with 1-click CSV export.",
+    ],
+    whenNotToUse: [
+      "Fetching live Google Ads monthly search volume bids (which require a paid Google Ads account).",
+    ],
+    howToUse: [
+      "Enter your seed keyword, target city, and audience modifier.",
+      "Filter by Commercial, Local SEO, AEO Question, or switch to Keyword Mixer mode.",
+      "Select keywords and click Copy or Export CSV.",
+    ],
+    keywords: ["keyword planner", "seo keyword generator", "aeo questions", "local seo keywords", "keyword combinator"],
+  },
+
+  // ── 9. BUSINESS, E-COMMERCE & MARKETING SUITE ──────────────────────────────
+  {
+    slug: "invoice-generator",
+    name: "Invoice Generator",
+    category: "business-marketing",
+    popular: true,
+    shortDesc:
+      "Create GST, CGST/SGST, VAT, and international PDF invoices with live A4 preview and WhatsApp summary copy.",
+    engine: "Client A4 Print & Tax Engine",
+    limit: "Unlimited invoices · 0 watermarks",
+    quickFact:
+      "Calculates item-level GST/tax, discounts, and currency formatting locally and prints crisp A4 PDFs straight from your browser.",
+    whenToUse: [
+      "Sending instant GST or international client invoices as a freelancer, agency, or SME.",
+      "Copying clean invoice totals directly into WhatsApp or email follow-ups.",
+    ],
+    whenNotToUse: [
+      "Automated GSTN e-Invoicing IRN generation for enterprises above mandatory turnover thresholds.",
+    ],
+    howToUse: [
+      "Fill in your business details, client info, currency (INR/USD/AED/GBP/EUR), and line items.",
+      "Click Print / Save PDF to export an A4 PDF or copy the WhatsApp summary.",
+    ],
+    keywords: ["invoice generator", "free gst invoice", "pdf invoice maker", "freelancer invoice india"],
+  },
+  {
+    slug: "widget-builder",
+    name: "Website Widget Copy & Embed (Powered by VelzX)",
+    category: "business-marketing",
+    popular: true,
+    shortDesc:
+      "Customize WhatsApp chat buttons, promo announcement bars, review badges & callback popups — copy & paste onto any website.",
+    engine: "Zero-Dependency HTML/JS Generator",
+    limit: "Works on WordPress, Shopify, Webflow & HTML",
+    quickFact:
+      "Generates lightweight, self-contained HTML+CSS+JS embed snippets with Powered by VelzX branding that work on any website in 10 seconds.",
+    whenToUse: [
+      "Adding a floating WhatsApp chat widget, promo top bar, 4.9★ trust badge, or callback popup without heavy WordPress plugins.",
+      "Previewing widget colors and placement live before pasting into your footer.",
+    ],
+    whenNotToUse: [
+      "Multi-agent enterprise helpdesk ticketing that requires backend database routing.",
+    ],
+    howToUse: [
+      "Choose a widget style (WhatsApp, Promo Bar, Review Badge, or Callback Popup).",
+      "Customize brand name, colors, phone number, and text in the live preview.",
+      "Click Copy Code and paste before </body> on your website.",
+    ],
+    keywords: ["website widget generator", "whatsapp chat widget html", "powered by velzx widget", "copy paste website widget"],
+  },
+  {
+    slug: "review-collector",
+    name: "Review Collector",
+    category: "business-marketing",
+    popular: true,
+    shortDesc:
+      "Build Google Place ID review links, test an interactive 5-star smart feedback gate, and copy WhatsApp/Email review invites.",
+    engine: "Local Review Link & Template Engine",
+    limit: "Unlimited templates & embed cards",
+    quickFact:
+      "Routes 4–5★ customers straight to your Google Review form while capturing 1–3★ issues privately for your support team.",
+    whenToUse: [
+      "Asking happy clients for 5-star Google reviews via WhatsApp, SMS, or Email.",
+      "Embedding a clean Google Review call-to-action card on your thank-you page.",
+    ],
+    whenNotToUse: [
+      "Violating platform rules by gating or incentivizing fake reviews — always welcome honest feedback.",
+    ],
+    howToUse: [
+      "Enter your Business Name and Google Place ID (or direct g.page review URL).",
+      "Test the 1–5 star interactive preview and copy your WhatsApp/Email invite or HTML card.",
+    ],
+    keywords: ["review collector", "google review link generator", "5 star review whatsapp template", "review widget"],
+  },
+  {
+    slug: "social-generator",
+    name: "Insta, YT, X & TikTok — Name, Description & Hashtag Generator",
+    category: "business-marketing",
+    popular: true,
+    shortDesc:
+      "Generate brandable handles, SEO bios, YouTube descriptions, viral hooks, captions, and hashtag sets for IG, YT, X & TikTok.",
+    engine: "Platform Character & Hook Engine",
+    limit: "4 platforms · Live char counters",
+    quickFact:
+      "Enforces platform character limits (X 280, IG Bio 150, TikTok Bio 80, YT 5000) while tailoring hooks and hashtag sets per channel.",
+    whenToUse: [
+      "Launching a new Instagram, YouTube, X, or TikTok channel and picking clean handles + SEO bios.",
+      "Writing scroll-stopping hooks, structured captions, and niche hashtag clusters fast.",
+    ],
+    whenNotToUse: [
+      "Automated auto-posting to social APIs.",
+    ],
+    howToUse: [
+      "Select Instagram, YouTube, X (Twitter), or TikTok.",
+      "Enter your brand/topic, niche, audience, and keywords, then copy names, bios, hooks, and hashtags.",
+    ],
+    keywords: ["instagram bio generator", "youtube description generator", "hashtag generator", "tiktok caption generator", "x twitter post generator"],
+  },
+  {
+    slug: "marketplace-listing-helper",
+    name: "Amazon, Flipkart & Meesho — Product Listing Helper",
+    category: "business-marketing",
+    popular: true,
+    shortDesc:
+      "Create marketplace-compliant SEO titles, 5 benefit bullets, HTML descriptions, 250-byte backend tags & net profit calculations.",
+    engine: "Catalog SEO & Seller Margin Engine",
+    limit: "250-byte Amazon term gauge · Profit calculator",
+    quickFact:
+      "Deduplicates your backend keywords automatically under Amazon's strict 250-byte limit and computes exact net profit after commission, shipping & GST.",
+    whenToUse: [
+      "Publishing or optimizing product catalogs on Amazon India, Flipkart Seller Hub, or Meesho Supplier Panel.",
+      "Checking net profit margin and cost ROI before setting discounts.",
+    ],
+    whenNotToUse: [
+      "Trademarked brand registry enforcement or live Seller Central inventory sync.",
+    ],
+    howToUse: [
+      "Select Amazon, Flipkart, or Meesho and enter brand, material, specs, features, and keywords.",
+      "Copy the SEO title, 5 bullet points, HTML description, and <250B backend search terms.",
+      "Enter selling price, product cost, referral fee, and shipping to verify net profit.",
+    ],
+    keywords: ["amazon listing helper", "flipkart product title generator", "meesho seller helper", "amazon backend search terms 250 bytes", "ecommerce profit calculator"],
+  },
+  {
+    slug: "meta-ads-helper",
+    name: "Meta Ads Helper",
+    category: "business-marketing",
+    popular: true,
+    shortDesc:
+      "Write PAS & direct-offer Facebook/Instagram ad copy, preview live mobile feed mockups, plan targeting & forecast ROAS.",
+    engine: "Meta Creative & ROAS Forecaster",
+    limit: "3 ad frameworks · Break-even ROAS check",
+    quickFact:
+      "Checks Meta's 40-character headline sweet spot, renders a live Sponsored Mobile Feed mockup, and calculates break-even ROAS before you launch.",
+    whenToUse: [
+      "Drafting Facebook & Instagram ad variations across TOF, MOF, and BOF funnel stages.",
+      "Estimating monthly clicks, CPA, and return on ad spend from your daily budget.",
+    ],
+    whenNotToUse: [
+      "Managing live Meta Ads Manager pixel events or billing.",
+    ],
+    howToUse: [
+      "Enter your brand, offer, audience pain point, and incentive.",
+      "Switch between V1/V2/V3 copy frameworks, inspect the Mobile Feed preview, and test your ROAS forecast.",
+    ],
+    keywords: ["meta ads helper", "facebook ad copy generator", "instagram ad mockup", "roas calculator", "meta targeting ideas"],
+  },
+
+  // ── 10. GOVT TOOLS (INDIA) ────────────────────────────────────────────────
+  {
+    slug: "govt-tools",
+    name: "Govt Tools — PF, Aadhaar, PAN & Schemes Status",
+    category: "govt",
+    popular: true,
+    shortDesc:
+      "Direct links to official EPFO PF, UIDAI Aadhaar, PAN & Govt Schemes status portals plus offline EPF corpus & format validators.",
+    engine: "Official .gov.in Hub & Verhoeff Validator",
+    limit: "Zero PII stored · 100% private offline checks",
+    quickFact:
+      "Runs Aadhaar 12-digit Verhoeff checksums and PAN structure checks locally in browser RAM without sending digits anywhere, and links only to authentic .gov.in portals.",
+    whenToUse: [
+      "Opening official EPFO PF passbook, myAadhaar update status, Income Tax PAN-Aadhaar link, or JanSamarth/Udyam portals safely.",
+      "Calculating your tax-free EPF retirement corpus or catching typos in Aadhaar/PAN numbers offline.",
+    ],
+    whenNotToUse: [
+      "Submitting official KYC forms on third-party sites — always complete KYC on official .gov.in portals opened via the verified links.",
+    ],
+    howToUse: [
+      "Filter by PF / EPFO, Aadhaar, PAN Card, or Govt Schemes to open the official .gov.in status page.",
+      "Use the EPF Retirement Calculator or Private Offline Aadhaar/PAN Validators right below.",
+    ],
+    keywords: ["pf balance check", "epfo passbook status", "aadhaar status check", "pan aadhaar link status", "govt schemes status india", "epf calculator"],
   },
 ];
 

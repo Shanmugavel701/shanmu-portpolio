@@ -128,24 +128,28 @@ function ToolDetailPage() {
 
   return (
     <div className="min-h-screen bg-background font-sans">
-      <Navbar />
+      <div className="print:hidden">
+        <Navbar />
+      </div>
 
-      <main className="mx-auto max-w-[1440px] px-4 pt-24 pb-20 md:px-8 md:pt-28">
+      <main className="mx-auto max-w-[1440px] px-4 pt-24 pb-20 md:px-8 md:pt-28 print:p-0 print:max-w-none">
         <div className="flex flex-col gap-8 lg:flex-row">
-          <ToolsSidebar
-            activeCategory={tool.category}
-            searchQuery={searchQuery}
-            onSearchChange={(q) => {
-              setSearchQuery(q);
-              if (q.trim().length > 1) {
-                navigate({ to: "/tools", search: { category: undefined } });
-              }
-            }}
-          />
+          <div className="print:hidden">
+            <ToolsSidebar
+              activeCategory={tool.category}
+              searchQuery={searchQuery}
+              onSearchChange={(q) => {
+                setSearchQuery(q);
+                if (q.trim().length > 1) {
+                  navigate({ to: "/tools", search: { category: undefined } });
+                }
+              }}
+            />
+          </div>
 
           <div className="flex-1 min-w-0 space-y-10">
             {/* Breadcrumb */}
-            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <nav aria-label="Breadcrumb" className="print:hidden flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <Link to="/tools" search={{ category: undefined }} className="hover:text-gold">Tools</Link>
               <span>/</span>
               <Link to="/tools" search={{ category: tool.category }} className="hover:text-gold">
@@ -156,7 +160,7 @@ function ToolDetailPage() {
             </nav>
 
             {/* Title + Save + Category */}
-            <header className="space-y-4">
+            <header className="print:hidden space-y-4">
               <h1 className="font-sans text-3xl sm:text-5xl font-semibold leading-[1.1] text-foreground">
                 {tool.name} — 100% Local in Your Browser
               </h1>
@@ -187,7 +191,7 @@ function ToolDetailPage() {
             </header>
 
             {/* Inspection Tag Bar (Screenshot 2) */}
-            <section className="rounded-2xl border border-emerald-600/30 bg-card p-4 space-y-3">
+            <section className="print:hidden rounded-2xl border border-emerald-600/30 bg-card p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                   <ShieldCheck className="h-3.5 w-3.5" /> Local Execution · Verified In-Browser
@@ -220,14 +224,14 @@ function ToolDetailPage() {
             </section>
 
             {/* Quick Facts */}
-            <section className="rounded-2xl border-l-4 border-primary bg-card p-5 border border-border">
+            <section className="print:hidden rounded-2xl border-l-4 border-primary bg-card p-5 border border-border">
               <p className="text-sm text-foreground leading-relaxed">
                 <strong>Quick Facts:</strong> {tool.quickFact}
               </p>
             </section>
 
             {/* Use Case: When to use vs When not to use (Screenshot 3) */}
-            <section className="grid gap-5 md:grid-cols-2">
+            <section className="print:hidden grid gap-5 md:grid-cols-2">
               <div className="rounded-2xl border border-emerald-600/30 bg-card p-6 space-y-3">
                 <h2 className="flex items-center gap-2 font-sans text-2xl font-semibold text-foreground">
                   <CheckCircle2 className="h-5 w-5 text-emerald-600" />
@@ -254,7 +258,7 @@ function ToolDetailPage() {
             </section>
 
             {/* How to Use (Screenshot 3) */}
-            <section className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-4">
+            <section className="print:hidden rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-4">
               <h2 className="font-sans text-2xl sm:text-3xl font-semibold text-foreground">
                 How to use {tool.name} locally in {tool.howToUse.length} steps
               </h2>
@@ -271,7 +275,7 @@ function ToolDetailPage() {
             </section>
 
             {/* Comparison Table (Screenshot 4) */}
-            <section className="space-y-4">
+            <section className="print:hidden space-y-4">
               <h2 className="font-sans text-2xl sm:text-3xl font-semibold text-foreground">
                 Local Browser Tool vs. Cloud / Paid Tools
               </h2>
@@ -298,7 +302,7 @@ function ToolDetailPage() {
             </section>
 
             {/* FAQ Accordion (Screenshot 4) */}
-            <section className="space-y-4">
+            <section className="print:hidden space-y-4">
               <h2 className="font-sans text-2xl sm:text-3xl font-semibold text-foreground">
                 Frequently asked questions about {tool.name}
               </h2>
@@ -321,7 +325,7 @@ function ToolDetailPage() {
             </section>
 
             {/* Related Tools (Screenshot 4) */}
-            <section className="space-y-4 border-t border-border pt-8">
+            <section className="print:hidden space-y-4 border-t border-border pt-8">
               <h2 className="font-sans text-2xl font-semibold text-foreground">
                 Related local tools
               </h2>
@@ -351,8 +355,10 @@ function ToolDetailPage() {
         </div>
       </main>
 
-      <Footer />
-      <AIAssistant />
+      <div className="print:hidden">
+        <Footer />
+        <AIAssistant />
+      </div>
     </div>
   );
 }

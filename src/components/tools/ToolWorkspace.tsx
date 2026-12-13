@@ -65,6 +65,14 @@ import {
   TamilFontConverterTool,
   TimeZoneConverterTool,
 } from "./engines/ConverterEngines";
+import { InvoiceGeneratorTool } from "./engines/InvoiceGeneratorTool";
+import { WidgetBuilderTool } from "./engines/WidgetBuilderTool";
+import { ReviewCollectorTool } from "./engines/ReviewCollectorTool";
+import { SocialMediaGeneratorTool } from "./engines/SocialMediaGeneratorTool";
+import { MarketplaceListingHelperTool } from "./engines/MarketplaceListingHelperTool";
+import { MetaAdsHelperTool } from "./engines/MetaAdsHelperTool";
+import { KeywordPlannerTool } from "./engines/KeywordPlannerTool";
+import { GovtToolsHub } from "./engines/GovtToolsHub";
 
 const ENGINE_MAP: Record<string, ComponentType> = {
   "emi-calculator": EmiCalculator,
@@ -125,6 +133,15 @@ const ENGINE_MAP: Record<string, ComponentType> = {
   "currency-converter": CurrencyConverterTool,
   "tamil-font-converter": TamilFontConverterTool,
   "time-zone-converter": TimeZoneConverterTool,
+
+  "invoice-generator": InvoiceGeneratorTool,
+  "widget-builder": WidgetBuilderTool,
+  "review-collector": ReviewCollectorTool,
+  "social-generator": SocialMediaGeneratorTool,
+  "marketplace-listing-helper": MarketplaceListingHelperTool,
+  "meta-ads-helper": MetaAdsHelperTool,
+  "keyword-planner": KeywordPlannerTool,
+  "govt-tools": GovtToolsHub,
 };
 
 export function ToolWorkspace({ slug }: { slug: string }) {
@@ -137,7 +154,7 @@ export function ToolWorkspace({ slug }: { slug: string }) {
     );
   }
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 sm:p-8 shadow-sm">
+    <div className="rounded-2xl border border-border bg-card p-5 sm:p-8 shadow-sm print:border-0 print:shadow-none print:p-0 print:bg-white">
       <Engine />
     </div>
   );

@@ -39,7 +39,7 @@ const collectionSchema = {
   mainEntity: {
     "@type": "ItemList",
     numberOfItems: TOOLS_CATALOG.length,
-    itemListElement: TOOLS_CATALOG.slice(0, 20).map((t, i) => ({
+    itemListElement: TOOLS_CATALOG.map((t, i) => ({
       "@type": "ListItem",
       position: i + 1,
       name: t.name,
@@ -305,18 +305,21 @@ function ToolsHubPage() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {[
+                      "invoice-generator",
+                      "widget-builder",
+                      "review-collector",
+                      "social-generator",
+                      "marketplace-listing-helper",
+                      "meta-ads-helper",
+                      "keyword-planner",
+                      "govt-tools",
                       "emi-calculator",
                       "gst-calculator",
                       "merge-pdf",
-                      "compress-pdf",
                       "image-compressor",
-                      "image-resizer",
                       "json-formatter",
                       "qr-code-generator",
-                      "password-generator",
-                      "word-counter",
                       "resume-builder",
-                      "tamil-font-converter",
                     ].map((slug) => {
                       const t = getToolBySlug(slug);
                       if (!t) return null;
