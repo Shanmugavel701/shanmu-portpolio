@@ -191,6 +191,17 @@ export function BlogAdminDashboard() {
     setAuthenticated(false);
   };
 
+  const allCategories = useMemo(
+    () => getAllBlogCategories(blogs),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [blogs, categoryRefreshKey]
+  );
+
+  const customCategorySet = useMemo(() => {
+    void categoryRefreshKey;
+    return new Set(getStoredCustomCategories().map((c) => c.toLowerCase()));
+  }, [categoryRefreshKey]);
+
   // If checking authentication
   if (authenticated === null) {
     return (
@@ -418,17 +429,6 @@ grant all on public.blogs to service_role;`;
       tags: (editingPost.tags || []).filter((t) => t !== tagToRemove),
     });
   };
-
-  const allCategories = useMemo(
-    () => getAllBlogCategories(blogs),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [blogs, categoryRefreshKey]
-  );
-
-  const customCategorySet = useMemo(() => {
-    void categoryRefreshKey;
-    return new Set(getStoredCustomCategories().map((c) => c.toLowerCase()));
-  }, [categoryRefreshKey]);
 
   const handleCreateCategory = (rawName: string, assignToPost = false) => {
     const res = addCustomBlogCategory(rawName);
