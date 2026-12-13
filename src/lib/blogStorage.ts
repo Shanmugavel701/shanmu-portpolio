@@ -39,6 +39,128 @@ export const BLOG_CATEGORIES = [
   "Case Studies",
 ] as const;
 
+const CUSTOM_CATEGORIES_KEY = "shanmu_custom_blog_categories_v1";
+
+/**
+ * Retrieves admin-created custom blog categories from localStorage.
+ */
+export function getStoredCustomCategories(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(CUSTOM_CATEGORIES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.map((c) => String(c).trim()).filter(Boolean)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Returns the full deduplicated list of blog categories:
+ * defaults + local custom categories + any categories discovered in posts.
+ */
+export function getAllBlogCategories(posts?: BlogPost[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  const pushUnique = (cat: string) => {
+    const clean = cat.trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(clean);
+    }
+  };
+
+  BLOG_CATEGORIES.forEach(pushUnique);
+  getStoredCustomCategories().forEach(pushUnique);
+
+  const postList = posts ?? (typeof window !== "undefined" ? getStoredBlogs() : []);
+  postList.forEach((p) => {
+    if (p?.category) pushUnique(p.category);
+  });
+
+  return result;
+}
+
+/**
+ * Adds a new custom blog category, saves it to localStorage, and notifies listeners.
+ */
+export function addCustomBlogCategory(name: string): {
+  added: boolean;
+  category: string;
+  categories: string[];
+  reason?: string;
+} {
+  const clean = name.trim().replace(/\s+/g, " ");
+  if (!clean) {
+    return {
+      added: false,
+      category: "",
+      categories: getAllBlogCategories(),
+      reason: "Category name cannot be empty.",
+    };
+  }
+  if (clean.length > 48) {
+    return {
+      added: false,
+      category: clean,
+      categories: getAllBlogCategories(),
+      reason: "Category name must be 48 characters or less.",
+    };
+  }
+
+  const existing = getAllBlogCategories();
+  const duplicate = existing.find((c) => c.toLowerCase() === clean.toLowerCase());
+  if (duplicate) {
+    return {
+      added: false,
+      category: duplicate,
+      categories: existing,
+      reason: `"${duplicate}" already exists.`,
+    };
+  }
+
+  const updatedCustom = [...getStoredCustomCategories(), clean];
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.setItem(CUSTOM_CATEGORIES_KEY, JSON.stringify(updatedCustom));
+      window.dispatchEvent(new Event("shanmu-blog-categories-updated"));
+    } catch (e) {
+      console.error("Failed to save custom category:", e);
+    }
+  }
+
+  return {
+    added: true,
+    category: clean,
+    categories: getAllBlogCategories(),
+  };
+}
+
+/**
+ * Removes an admin-created custom category (default categories are preserved).
+ */
+export function removeCustomBlogCategory(name: string): string[] {
+  const target = name.trim().toLowerCase();
+  const nextCustom = getStoredCustomCategories().filter(
+    (c) => c.toLowerCase() !== target
+  );
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.setItem(CUSTOM_CATEGORIES_KEY, JSON.stringify(nextCustom));
+      window.dispatchEvent(new Event("shanmu-blog-categories-updated"));
+    } catch (e) {
+      console.error("Failed to remove custom category:", e);
+    }
+  }
+  return getAllBlogCategories();
+}
+
 /**
  * 100% Dynamic & Real:
  * No hardcoded demo articles. All articles are created and deleted dynamically

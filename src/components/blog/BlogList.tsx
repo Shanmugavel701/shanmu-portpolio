@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   BlogPost,
   BLOG_CATEGORIES,
+  getAllBlogCategories,
   getStoredBlogs,
   fetchBlogsFromSupabase,
   isPostPubliclyLive,
@@ -30,6 +31,7 @@ export function BlogList({ initialBlogs = [] }: { initialBlogs?: BlogPost[] }) {
   const [isLoading, setIsLoading] = useState(initialBlogs.length === 0);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [categoryTick, setCategoryTick] = useState(0);
 
   useEffect(() => {
     if (initialBlogs.length === 0) {
@@ -57,15 +59,39 @@ export function BlogList({ initialBlogs = [] }: { initialBlogs?: BlogPost[] }) {
       const updated = getStoredBlogs();
       setBlogs(updated.filter((b) => isPostPubliclyLive(b)));
     };
+    const handleCategorySync = () => setCategoryTick((t) => t + 1);
+    handleCategorySync();
+
     const timer = window.setInterval(handleSync, 15000);
     window.addEventListener("shanmu_blogs_updated", handleSync);
+    window.addEventListener("shanmu-blog-categories-updated", handleCategorySync);
     window.addEventListener("storage", handleSync);
+    window.addEventListener("storage", handleCategorySync);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener("shanmu_blogs_updated", handleSync);
+      window.removeEventListener("shanmu-blog-categories-updated", handleCategorySync);
       window.removeEventListener("storage", handleSync);
+      window.removeEventListener("storage", handleCategorySync);
     };
   }, [initialBlogs.length]);
+
+  const categoriesList = useMemo(() => {
+    if (categoryTick === 0) {
+      // Match SSR output on first paint to avoid hydration mismatch
+      const seen = new Set<string>();
+      const out: string[] = [];
+      [...BLOG_CATEGORIES, ...blogs.map((b) => b.category)].forEach((c) => {
+        const clean = (c || "").trim();
+        if (clean && !seen.has(clean.toLowerCase())) {
+          seen.add(clean.toLowerCase());
+          out.push(clean);
+        }
+      });
+      return out;
+    }
+    return getAllBlogCategories(blogs);
+  }, [blogs, categoryTick]);
 
   const featuredPost = blogs.find((b) => b.featured) || blogs[0];
 
@@ -214,7 +240,7 @@ export function BlogList({ initialBlogs = [] }: { initialBlogs?: BlogPost[] }) {
             >
               All Articles ({blogs.length})
             </button>
-            {BLOG_CATEGORIES.map((cat) => (
+            {categoriesList.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}

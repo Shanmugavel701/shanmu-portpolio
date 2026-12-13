@@ -1,8 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   BlogPost,
   BLOG_CATEGORIES,
+  getAllBlogCategories,
+  getStoredCustomCategories,
+  addCustomBlogCategory,
+  removeCustomBlogCategory,
   getStoredBlogs,
   fetchBlogsFromSupabase,
   saveOrUpdateBlogPost,
@@ -90,6 +94,10 @@ export function BlogAdminDashboard() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "scheduled" | "draft">("all");
   const [notification, setNotification] = useState<string | null>(null);
+  const [categoryRefreshKey, setCategoryRefreshKey] = useState(0);
+  const [newCategoryInput, setNewCategoryInput] = useState("");
+  const [showInlineCategoryAdd, setShowInlineCategoryAdd] = useState(false);
+  const [inlineCategoryInput, setInlineCategoryInput] = useState("");
 
   // Cloud Database Status
   const [dbStatus, setDbStatus] = useState<{
@@ -409,6 +417,51 @@ grant all on public.blogs to service_role;`;
       ...editingPost,
       tags: (editingPost.tags || []).filter((t) => t !== tagToRemove),
     });
+  };
+
+  const allCategories = useMemo(
+    () => getAllBlogCategories(blogs),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [blogs, categoryRefreshKey]
+  );
+
+  const customCategorySet = useMemo(() => {
+    void categoryRefreshKey;
+    return new Set(getStoredCustomCategories().map((c) => c.toLowerCase()));
+  }, [categoryRefreshKey]);
+
+  const handleCreateCategory = (rawName: string, assignToPost = false) => {
+    const res = addCustomBlogCategory(rawName);
+    if (!res.category) {
+      showToast(res.reason || "Please enter a valid category name.");
+      return;
+    }
+
+    setCategoryRefreshKey((k) => k + 1);
+    if (assignToPost && editingPost) {
+      setEditingPost({ ...editingPost, category: res.category });
+      setInlineCategoryInput("");
+      setShowInlineCategoryAdd(false);
+    } else {
+      setNewCategoryInput("");
+    }
+
+    if (res.added) {
+      showToast(`Added category "${res.category}"!`);
+    } else if (assignToPost) {
+      showToast(`Selected existing category "${res.category}".`);
+    } else {
+      showToast(res.reason || `Category "${res.category}" already exists.`);
+    }
+  };
+
+  const handleDeleteCustomCategory = (catName: string) => {
+    removeCustomBlogCategory(catName);
+    setCategoryRefreshKey((k) => k + 1);
+    if (selectedCategory === catName) {
+      setSelectedCategory("all");
+    }
+    showToast(`Removed custom category "${catName}".`);
   };
 
   return (
@@ -785,7 +838,7 @@ grant all on public.blogs to service_role;`;
                     className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-600 focus:outline-none"
                   >
                     <option value="all">All Categories</option>
-                    {BLOG_CATEGORIES.map((cat) => (
+                    {allCategories.map((cat) => (
                       <option key={cat} value={cat}>
                         {cat}
                       </option>
@@ -1013,18 +1066,64 @@ grant all on public.blogs to service_role;`;
           {/* Tab 3: Categories Manager */}
           {currentTab === "categories" && (
             <div className="space-y-6">
+              {/* Create New Category Card */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
+                      <FolderTree className="h-4 w-4 text-emerald-700" />
+                      Add New Blog Category
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Create custom topic categories. New categories immediately appear in the article editor and on the public /blog filter bar.
+                    </p>
+                  </div>
+
+                  <div className="flex w-full md:w-auto items-center gap-2">
+                    <input
+                      type="text"
+                      value={newCategoryInput}
+                      onChange={(e) => setNewCategoryInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleCreateCategory(newCategoryInput, false);
+                        }
+                      }}
+                      placeholder="e.g. AI Agents, E-Commerce..."
+                      className="w-full md:w-64 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleCreateCategory(newCategoryInput, false)}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-colors cursor-pointer"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Add Category</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {BLOG_CATEGORIES.map((cat) => {
+                {allCategories.map((cat) => {
                   const count = blogs.filter((b) => b.category === cat).length;
+                  const isCustom = customCategorySet.has(cat.toLowerCase());
                   return (
                     <div
                       key={cat}
                       className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between"
                     >
                       <div>
-                        <div className="flex items-center justify-between">
-                          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 uppercase">
-                            Active Category
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                              isCustom
+                                ? "bg-indigo-50 border-indigo-200 text-indigo-800"
+                                : "bg-emerald-50 border-emerald-200 text-emerald-800"
+                            }`}
+                          >
+                            {isCustom ? "Custom Category" : "Default Category"}
                           </span>
                           <span className="text-xs font-bold text-slate-400">
                             {count} {count === 1 ? "Article" : "Articles"}
@@ -1035,17 +1134,29 @@ grant all on public.blogs to service_role;`;
                         </h3>
                       </div>
 
-                      <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                      <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => {
                             setSelectedCategory(cat);
                             setCurrentTab("posts");
                           }}
-                          className="text-xs font-semibold text-emerald-700 hover:underline"
+                          className="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer"
                         >
                           Filter posts by this category →
                         </button>
+
+                        {isCustom && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCustomCategory(cat)}
+                            title="Remove custom category"
+                            className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                            <span>Delete</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   );
@@ -1599,9 +1710,20 @@ grant all on public.blogs to service_role;`;
                     </h4>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase text-slate-700 mb-1.5">
-                        Category
-                      </label>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="block text-xs font-bold uppercase text-slate-700">
+                          Category
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setShowInlineCategoryAdd((prev) => !prev)}
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-800 cursor-pointer"
+                        >
+                          <Plus className="h-3 w-3" />
+                          <span>{showInlineCategoryAdd ? "Cancel" : "Add New Category"}</span>
+                        </button>
+                      </div>
+
                       <select
                         value={editingPost.category}
                         onChange={(e) =>
@@ -1609,12 +1731,37 @@ grant all on public.blogs to service_role;`;
                         }
                         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-800 focus:border-emerald-600 focus:outline-none"
                       >
-                        {BLOG_CATEGORIES.map((cat) => (
+                        {allCategories.map((cat) => (
                           <option key={cat} value={cat}>
                             {cat}
                           </option>
                         ))}
                       </select>
+
+                      {showInlineCategoryAdd && (
+                        <div className="mt-2.5 flex gap-2">
+                          <input
+                            type="text"
+                            value={inlineCategoryInput}
+                            onChange={(e) => setInlineCategoryInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                handleCreateCategory(inlineCategoryInput, true);
+                              }
+                            }}
+                            placeholder="New category name..."
+                            className="flex-1 rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-xs text-slate-800 focus:border-emerald-600 focus:bg-white focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleCreateCategory(inlineCategoryInput, true)}
+                            className="rounded-xl bg-emerald-700 hover:bg-emerald-800 px-3 py-2 text-xs font-bold text-white cursor-pointer"
+                          >
+                            Add
+                          </button>
+                        </div>
+                      )}
                     </div>
 
                     <div>
